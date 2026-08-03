@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #e8e6e1;
+  --bg-bright: #f4f3ef;
+  --ink: #1c1b19;
+  --muted: #6b6862;
+  --accent: #8a7a5c;
+  --overlay: rgba(18, 17, 15, 0.55);
+  --overlay-open: rgba(18, 17, 15, 0.12);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-bright: var(--bg-bright);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-source-sans);
+  --font-display: var(--font-newsreader);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-source-sans), system-ui, sans-serif;
+  font-optical-sizing: auto;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--ink);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Default: wait for intro dark hold before copy rises */
+.hero-copy-after-intro .hero-rise {
+  animation: hero-rise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.15s both;
+}
+
+.hero-copy-after-intro .hero-rise-delay-1 {
+  animation-delay: 2.4s;
+}
+
+.hero-copy-after-intro .hero-rise-delay-2 {
+  animation-delay: 2.6s;
+}
+
+.hero-copy-after-intro .hero-rise-delay-3 {
+  animation-delay: 2.8s;
+}
+
+.hero-copy-instant .hero-rise {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* Intro veil: hold dark ~2s, then soft full-frame fade (no hard edge) */
+.hero-intro-veil {
+  background: rgb(18, 17, 15);
+  opacity: 1;
+  will-change: opacity;
+  animation: hero-soft-brighten 2.4s cubic-bezier(0.4, 0, 0.2, 1) 2s forwards;
+}
+
+@keyframes hero-soft-brighten {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.gallery-wall {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent;
+  cursor: grab;
+}
+
+.gallery-wall:active {
+  cursor: grabbing;
+}
+
+.gallery-wall::-webkit-scrollbar {
+  height: 6px;
+}
+
+.gallery-wall::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* Case study cover — subtle 12-column guide */
+.case-study-grid {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, #1e1e1e 5.5%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: calc(100% / 12) 100%;
+}
+
+.gallery-frame {
+  box-shadow:
+    0 18px 48px rgba(30, 30, 30, 0.18),
+    0 2px 6px rgba(30, 30, 30, 0.08);
+}
+
+.gallery-frame-sm {
+  box-shadow:
+    0 12px 28px rgba(30, 30, 30, 0.14),
+    0 2px 4px rgba(30, 30, 30, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-copy-after-intro .hero-rise,
+  .hero-copy-after-intro .hero-rise-delay-1,
+  .hero-copy-after-intro .hero-rise-delay-2,
+  .hero-copy-after-intro .hero-rise-delay-3 {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-intro-veil {
+    animation: none;
+    opacity: 0;
+  }
+}
