@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #e8e6e1;
-  --bg-bright: #f4f3ef;
+  --bg: #ffffff;
+  --bg-bright: #ffffff;
   --ink: #1c1b19;
   --muted: #6b6862;
   --accent: #8a7a5c;
@@ -130,6 +130,42 @@ body {
     0 2px 4px rgba(30, 30, 30, 0.06);
 }
 
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.artwork-skeleton {
+  background: color-mix(in srgb, var(--ink) 5.5%, #f0efec);
+  overflow: hidden;
+}
+
+.artwork-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ink) 6%, transparent) 50%,
+    transparent 100%
+  );
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+.exhibition-grade {
+  filter: brightness(0.99) contrast(0.97) saturate(0.96) sepia(0.035);
+}
+
+.exhibition-panel {
+  background:
+    linear-gradient(180deg, #f4f2ec 0%, #efece6 55%, #ebe7e0 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -147,5 +183,9 @@ body {
   .hero-intro-veil {
     animation: none;
     opacity: 0;
+  }
+
+  .artwork-skeleton::after {
+    animation: none;
   }
 }
