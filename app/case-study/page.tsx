@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { CaseStudyCover } from "@/components/case-study/CaseStudyCover";
 
 export const metadata: Metadata = {
-  title: "Case Study — AURA Digital Gallery",
+  title: "Case Study — Aura Gallery",
   description:
-    "Walking Through Space: A New Dimension of Digital Gallery — cover & overview for the AURA spatial gallery experience.",
+    "An online gallery platform that recreates the spatial immersion of a physical art museum through web interactions and a sophisticated design system.",
 };
 
 export default function CaseStudyPage() {
