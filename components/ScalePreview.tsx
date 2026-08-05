@@ -16,7 +16,7 @@ export function ScalePreview({ work }: ScalePreviewProps) {
   const physicalAspect = work.widthCm / work.heightCm;
 
   return (
-    <section className="overflow-hidden border border-ink/10 bg-[#fafaf8]">
+    <section className="overflow-hidden border border-ink/10 bg-white">
       <div className="flex items-baseline justify-between gap-4 border-b border-ink/10 px-6 py-4 md:px-8">
         <p className="text-xs tracking-[0.18em] uppercase text-muted">
           Virtual wall preview
@@ -30,7 +30,7 @@ export function ScalePreview({ work }: ScalePreviewProps) {
         className="relative flex h-64 items-end justify-center gap-8 px-6 pb-12 pt-8 md:h-80 md:gap-12 md:px-12 md:pb-14"
         style={{
           background:
-            "linear-gradient(180deg, #ffffff 0%, #f7f6f2 62%, #eceae4 100%)",
+            "linear-gradient(180deg, #ffffff 0%, #f8f8f6 62%, #f0f0ee 100%)",
         }}
       >
         <div

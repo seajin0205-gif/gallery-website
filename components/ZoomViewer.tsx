@@ -95,7 +95,7 @@ export function ZoomViewer({ work }: ZoomViewerProps) {
         className="relative px-4 py-8 md:px-10 md:py-12"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f4f3ef 58%, #ebe9e3 100%)",
+            "radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f7f7f5 58%, #f0f0ee 100%)",
         }}
       >
         <div

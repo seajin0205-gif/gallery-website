@@ -11,7 +11,7 @@ export function ExhibitionAbout({ currentSlug }: ExhibitionAboutProps) {
   return (
     <section
       id="about"
-      className="border-t border-ink/10 bg-[#f7f6f2]"
+      className="border-t border-ink/10 bg-white"
     >
       {/* Statement */}
       <div className="mx-auto max-w-[1600px] px-6 pt-16 md:px-10 md:pt-24">
@@ -70,42 +70,57 @@ export function ExhibitionAbout({ currentSlug }: ExhibitionAboutProps) {
 
       {/* Floor plan */}
       <div className="mx-auto mt-16 max-w-[1600px] border-t border-ink/10 px-6 pt-14 md:mt-20 md:px-10 md:pt-16">
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
-          <div>
+        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-24 xl:gap-32">
+          <div className="lg:py-6">
             <p className="text-xs tracking-[0.2em] uppercase text-muted">
               Floor plan layout
             </p>
-            <h3 className="mt-3 font-display text-2xl font-medium tracking-wide text-ink md:text-3xl">
+            <h3 className="mt-2 font-display text-2xl font-medium tracking-wide text-ink md:text-3xl">
               How the room is held
             </h3>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
+            <p className="mt-3 max-w-md text-base leading-relaxed text-muted md:text-lg">
               North entry, south window wash. Paintings on the long walls;
               sculptures as anchors in the plan. Numbers follow the exhibition
               catalog order — the same sequence you meet at walking pace.
             </p>
-            <ol className="mt-8 space-y-3 text-sm">
+
+            <ol className="mt-10 border-t border-ink/10 pt-2">
               {artworks.map((work, i) => {
                 const active = work.slug === currentSlug;
                 return (
                   <li
                     key={work.slug}
-                    className={`flex items-baseline gap-4 ${
-                      active ? "text-ink" : "text-muted"
+                    className={`flex items-baseline gap-3 border-b border-ink/10 px-4 py-2.5 transition-colors sm:px-5 ${
+                      active ? "bg-accent/[0.06]" : ""
                     }`}
                   >
-                    <span className="w-6 shrink-0 text-[11px] tracking-[0.12em]">
+                    <span
+                      className={`w-6 shrink-0 text-[11px] tracking-[0.12em] tabular-nums ${
+                        active ? "text-accent" : "text-muted"
+                      }`}
+                    >
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span
-                      className={`font-display text-lg tracking-wide ${
-                        active ? "text-ink" : ""
+                      className={`min-w-0 flex-1 font-display text-base tracking-wide ${
+                        active ? "text-ink" : "text-muted"
                       }`}
                     >
                       {work.title}
                     </span>
-                    <span className="text-[11px] tracking-[0.1em] uppercase opacity-70">
+                    <span
+                      className={`shrink-0 text-[10px] tracking-[0.12em] uppercase ${
+                        active ? "text-accent" : "text-muted/70"
+                      }`}
+                    >
                       {work.kind}
                     </span>
+                    {active ? (
+                      <span
+                        className="hidden h-1.5 w-1.5 shrink-0 self-center rounded-full bg-accent sm:block"
+                        aria-hidden
+                      />
+                    ) : null}
                   </li>
                 );
               })}

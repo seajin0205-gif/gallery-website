@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CaseStudyPage() {
   return (
-    <main>
+    <main className="case-study-shell min-h-svh">
       <CaseStudyCover />
     </main>
   );

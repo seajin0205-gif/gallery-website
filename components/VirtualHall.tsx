@@ -125,7 +125,7 @@ export function VirtualHall({ currentSlug }: VirtualHallProps) {
     <section
       ref={sectionRef}
       id="virtual-hall"
-      className={`border-t border-ink/10 bg-[#f4f3ef] transition-opacity duration-700 ${
+      className={`border-t border-ink/10 bg-white transition-opacity duration-700 ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >

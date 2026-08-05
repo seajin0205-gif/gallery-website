@@ -19,7 +19,7 @@ export function VirtualWallScene({ work }: VirtualWallSceneProps) {
   return (
     <section
       id="virtual-wall"
-      className="border-t border-ink/10 bg-[#f7f6f2]"
+      className="border-t border-ink/10 bg-white"
     >
       <div className="mx-auto max-w-[1600px] px-6 pt-12 md:px-10 md:pt-16">
         <div className="flex items-baseline justify-between gap-4">
@@ -40,7 +40,7 @@ export function VirtualWallScene({ work }: VirtualWallSceneProps) {
         </p>
       </div>
 
-      <div className="mx-auto mt-8 w-full max-w-[1600px] bg-[#e8e6e1] md:mt-10">
+      <div className="mx-auto mt-8 w-full max-w-[1600px] bg-[#f0f0ee] md:mt-10">
         {/* Single baked image — always visible */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

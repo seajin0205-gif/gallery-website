@@ -43,7 +43,7 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
   const catalogNo = String(catalogIndex).padStart(2, "0");
 
   return (
-    <main className="min-h-[100svh] bg-[#f7f6f2]">
+    <main className="min-h-[100svh] bg-white">
       <SiteNav tone="dark" />
 
       {/* 1) Texture zoom + exhibition catalog */}
@@ -53,7 +53,7 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
         </div>
 
         <aside className="lg:self-start">
-          <p className="text-xs tracking-[0.2em] uppercase text-muted">
+          <p className="text-sm tracking-[0.2em] uppercase text-muted">
             Exhibition catalog · {catalogNo}
           </p>
 
@@ -61,7 +61,7 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
             {work.title}
           </h1>
 
-          <p className="mt-3 text-sm tracking-[0.08em] text-muted">
+          <p className="mt-3 text-base tracking-[0.08em] text-muted md:text-lg">
             {work.year}
             <span className="mx-2 text-ink/20" aria-hidden>
               /
@@ -69,26 +69,26 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
             <span className="capitalize">{work.kind}</span>
           </p>
 
-          <dl className="mt-8 space-y-4 border-t border-ink/15 pt-8 text-sm">
-            <div className="grid grid-cols-[7rem_1fr] gap-4 md:grid-cols-[8rem_1fr]">
+          <dl className="mt-8 space-y-4 border-t border-ink/15 pt-8 text-base md:text-lg">
+            <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
               <dt className="tracking-[0.06em] text-muted">Medium</dt>
               <dd className="text-ink">{work.medium}</dd>
             </div>
-            <div className="grid grid-cols-[7rem_1fr] gap-4 md:grid-cols-[8rem_1fr]">
+            <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
               <dt className="tracking-[0.06em] text-muted">Dimensions</dt>
               <dd className="text-ink">{formatDimensions(work)}</dd>
             </div>
-            <div className="grid grid-cols-[7rem_1fr] gap-4 md:grid-cols-[8rem_1fr]">
+            <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
               <dt className="tracking-[0.06em] text-muted">Year</dt>
               <dd className="text-ink">{work.year}</dd>
             </div>
           </dl>
 
           <div className="mt-12 border-t border-ink/15 pt-10">
-            <p className="text-xs tracking-[0.18em] uppercase text-muted">
+            <p className="text-sm tracking-[0.18em] uppercase text-muted">
               Curator note
             </p>
-            <p className="mt-5 font-display text-xl leading-[1.55] tracking-wide text-ink md:text-2xl">
+            <p className="mt-5 font-display text-lg leading-[1.55] tracking-wide text-ink md:text-xl">
               {work.curatorNote}
             </p>
           </div>
