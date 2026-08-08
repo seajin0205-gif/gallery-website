@@ -29,17 +29,17 @@ const wireframes = [
   {
     stage: "Low-Fi",
     label: "Structure",
-    detail: "Blocks · flow · rooms",
+    detail: "블록 · 흐름 · 룸",
   },
   {
     stage: "Mid-Fi",
     label: "Layout",
-    detail: "Grid · captions · nav",
+    detail: "그리드 · 캡션 · 내비게이션",
   },
   {
     stage: "High-Fi",
     label: "Polish",
-    detail: "Type · light · motion",
+    detail: "타이포 · 조명 · 모션",
   },
 ] as const;
 
@@ -171,7 +171,7 @@ function WireframePanel({
           </div>
         ) : null}
         {fidelity === "high" ? (
-          <div className="relative flex h-full flex-col overflow-hidden bg-[#12110f]">
+          <div className="relative flex h-full flex-col overflow-hidden bg-[var(--cs-bg)]">
             <div className="absolute inset-0">
               <Image
                 src="/aura-gallery-exterior.png"
@@ -180,7 +180,7 @@ function WireframePanel({
                 sizes="280px"
                 className="object-cover opacity-80"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#12110f]/80 via-transparent to-[#12110f]/30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--cs-bg)]/80 via-transparent to-[var(--cs-bg)]/30" />
             </div>
             <div className="relative mt-auto p-3">
               <p className="font-display text-sm text-white">Aura Gallery</p>
@@ -200,7 +200,7 @@ export function UxEvolution() {
   const reduceMotion = Boolean(prefersReduced);
 
   return (
-    <section className="relative overflow-hidden bg-[var(--cs-bg)] text-[var(--cs-ink)]">
+    <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1920px]"
@@ -255,10 +255,10 @@ export function UxEvolution() {
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
             Ideation &amp; Moodboard
           </p>
-          <p className="mt-3 max-w-[52ch] font-sans text-[14px] leading-relaxed text-[var(--cs-muted)]">
-            Analysis of the physical art gallery floor plan (White Cube) and
-            sketching of virtual layouts — offline museum pacing rewritten for
-            the web.
+          <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            실제 미술관 평면도(White Cube)를 분석하고 가상 레이아웃을
+            스케치했습니다. 오프라인 박물관의 관람 리듬을 웹에 맞게
+            다시 썼습니다.
           </p>
 
           <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
@@ -334,7 +334,7 @@ export function UxEvolution() {
                     <p className="font-display text-lg tracking-[-0.01em]">
                       {wf.stage}
                     </p>
-                    <p className="mt-0.5 font-sans text-[12px] text-[var(--cs-muted)]">
+                    <p className="mt-0.5 font-sans text-[14px] text-[var(--cs-muted)]">
                       {wf.label} — {wf.detail}
                     </p>
                   </div>
@@ -372,9 +372,9 @@ export function UxEvolution() {
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
             Responsive Design
           </p>
-          <p className="mt-3 max-w-[48ch] font-sans text-[14px] leading-relaxed text-[var(--cs-muted)]">
-            Figma Auto Layout and a component matrix — one responsive grid
-            system spanning mobile, tablet, and desktop.
+          <p className="mt-3 max-w-[48ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            Figma Auto Layout과 컴포넌트 매트릭스로, 모바일·태블릿·데스크톱을
+            아우르는 하나의 반응형 그리드 시스템을 구성했습니다.
           </p>
 
           <div className="mt-8 flex items-end justify-center gap-4 md:gap-8 lg:gap-12">
@@ -387,10 +387,10 @@ export function UxEvolution() {
                   {device.name}
                 </p>
                 <div
-                  className={`w-full border border-[var(--cs-line-strong)] bg-[#12110f] ${device.frame}`}
+                  className={`w-full border border-[var(--cs-line-strong)] bg-[var(--cs-bg)] ${device.frame}`}
                 >
                   <div
-                    className={`relative w-full overflow-hidden bg-[#2A2825] ${device.aspect}`}
+                    className={`relative w-full overflow-hidden bg-[var(--cs-surface)] ${device.aspect}`}
                   >
                     <Image
                       src="/aura-gallery-exterior.png"
@@ -399,7 +399,7 @@ export function UxEvolution() {
                       sizes="(max-width: 768px) 40vw, 28vw"
                       className="object-cover object-center"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#12110f]/75 to-transparent p-2 md:p-3">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--cs-bg)]/75 to-transparent p-2 md:p-3">
                       <p className="font-display text-[clamp(0.65rem,1.5vw,1rem)] text-white">
                         Aura
                       </p>
@@ -423,9 +423,9 @@ export function UxEvolution() {
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
             Prototype → Development
           </p>
-          <p className="mt-3 max-w-[52ch] font-sans text-[14px] leading-relaxed text-[var(--cs-muted)]">
-            Animation concepts from Figma brought into real React / CSS
-            interaction — prototype intent, production fidelity.
+          <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            Figma의 애니메이션 컨셉을 실제 React / CSS 인터랙션으로 옮겼습니다.
+            프로토타입의 의도를 프로덕션 완성도로 구현했습니다.
           </p>
 
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-6">
@@ -454,7 +454,7 @@ export function UxEvolution() {
                     </div>
                     <div className="mt-3 flex items-center gap-2">
                       <motion.div
-                        className="h-1 flex-1 origin-left bg-[#12110f]/35"
+                        className="h-1 flex-1 origin-left bg-[var(--cs-bg)]/35"
                         animate={
                           reduceMotion
                             ? undefined
@@ -494,20 +494,20 @@ export function UxEvolution() {
                   Real Interaction
                 </p>
               </div>
-              <div className="relative aspect-[16/10] overflow-hidden border border-[var(--cs-line-strong)] bg-[#12110f]">
+              <div className="relative aspect-[16/10] overflow-hidden border border-[var(--cs-line-strong)] bg-[var(--cs-bg)]">
                 <Image
                   src="/virtual-hall-3d.png"
                   alt="Implemented Aura Gallery virtual hall"
                   fill
                   sizes="(max-width: 768px) 100vw, 45vw"
-                  className="object-cover"
+                  className="object-cover object-[center_55%]"
                 />
-                <div className="pointer-events-none absolute top-3 right-3 border border-white/25 bg-[#12110f]/75 px-2 py-1 font-sans text-[9px] tracking-[0.16em] text-white/70 uppercase backdrop-blur-sm">
+                <div className="pointer-events-none absolute top-3 right-3 border border-white/25 bg-[var(--cs-bg)]/75 px-2 py-1 font-sans text-[9px] tracking-[0.16em] text-white/70 uppercase backdrop-blur-sm">
                   React / CSS
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#12110f]/70 to-transparent px-4 py-3">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--cs-bg)]/70 to-transparent px-4 py-3">
                   <p className="font-sans text-[11px] tracking-[0.08em] text-white/80">
-                    60fps walk · drag to look · live light modes
+                    60fps 워킹 · 드래그로 시선 이동 · 실시간 라이트 모드
                   </p>
                 </div>
               </div>

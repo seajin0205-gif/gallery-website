@@ -26,32 +26,38 @@ const flatGridImages = [
 const problems = [
   {
     title: "Flat grid layout",
-    detail: "Images tile evenly — no depth, scale, or room to breathe.",
+    detail:
+      "이미지가 균등한 타일로만 나열되어 깊이, 스케일, 여백이 없습니다.",
   },
   {
     title: "No viewing flow",
-    detail: "Grandeur and spatial pacing of a museum visit are lost.",
+    detail:
+      "미술관 관람의 장엄함과 공간적 리듬이 사라집니다.",
   },
   {
     title: "Beauty vs. performance",
-    detail: "Motion and polish often collide with speed and accessibility.",
+    detail:
+      "모션과 완성도가 속도와 접근성과 자주 충돌합니다.",
   },
 ] as const;
 
 const goals = [
   {
     title: "Spatial Experience",
-    detail: "Scroll and pointer become walking through a physical hall.",
+    detail:
+      "스크롤과 포인터가 실제 전시장을 걷는 감각으로 이어집니다.",
     icon: IconSpatial,
   },
   {
     title: "Scalable Design System",
-    detail: "Modular captions, modes, and grids — one consistent language.",
+    detail:
+      "캡션, 모드, 그리드를 모듈화해 일관된 언어로 확장합니다.",
     icon: IconSystem,
   },
   {
     title: "Smooth Interaction",
-    detail: "60fps motion without frame drops across the experience.",
+    detail:
+      "경험 전반에서 프레임 드롭 없는 60fps 모션을 유지합니다.",
     icon: IconMotion,
   },
 ] as const;
@@ -59,22 +65,51 @@ const goals = [
 function IconSpatial() {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden>
+      {/* Louvre pyramid silhouette */}
       <path
-        d="M5 22V8l9-3 9 3v14"
+        d="M14 3.5L25.5 23.5H2.5L14 3.5Z"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.2"
         strokeLinejoin="round"
       />
+      {/* Center ridge — near edge */}
       <path
-        d="M14 5v17M5 22h18"
+        d="M14 3.5V23.5"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      {/* Left face grid */}
+      <path
+        d="M14 3.5L8.5 23.5M14 3.5L5.2 23.5"
+        stroke="currentColor"
+        strokeWidth="1.05"
         strokeLinecap="round"
       />
       <path
-        d="M10 14h2.5M15.5 14H18"
+        d="M10.8 9.2H14M8.4 14.2H14M5.8 19.2H14"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.05"
+        strokeLinecap="round"
+      />
+      {/* Right face grid */}
+      <path
+        d="M14 3.5L19.5 23.5M14 3.5L22.8 23.5"
+        stroke="currentColor"
+        strokeWidth="1.05"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 9.2H17.2M14 14.2H19.6M14 19.2H22.2"
+        stroke="currentColor"
+        strokeWidth="1.05"
+        strokeLinecap="round"
+      />
+      {/* Base plaza line */}
+      <path
+        d="M1.5 23.5H26.5"
+        stroke="currentColor"
+        strokeWidth="1.2"
         strokeLinecap="round"
       />
     </svg>
@@ -84,37 +119,24 @@ function IconSpatial() {
 function IconSystem() {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden>
-      <rect
-        x="4"
-        y="4"
-        width="8.5"
-        height="8.5"
+      {/* Stacked layers — modular system */}
+      <path
+        d="M5 10.5L14 6l9 4.5-9 4.5L5 10.5z"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
-      <rect
-        x="15.5"
-        y="4"
-        width="8.5"
-        height="8.5"
+      <path
+        d="M5 14.5l9 4.5 9-4.5"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
-      <rect
-        x="4"
-        y="15.5"
-        width="8.5"
-        height="8.5"
+      <path
+        d="M5 18.5l9 4.5 9-4.5"
         stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <rect
-        x="15.5"
-        y="15.5"
-        width="8.5"
-        height="8.5"
-        stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -123,20 +145,14 @@ function IconSystem() {
 function IconMotion() {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden>
+      {/* Play — interaction */}
+      <circle cx="14" cy="14" r="9.5" stroke="currentColor" strokeWidth="1.35" />
       <path
-        d="M5 14c3-5 6-5 9 0s6 5 9 0"
+        d="M12 10.5v7l6.5-3.5L12 10.5z"
         stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
-      <path
-        d="M5 19c3-5 6-5 9 0s6 5 9 0"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        opacity="0.45"
-      />
-      <circle cx="22" cy="9" r="2" stroke="currentColor" strokeWidth="1.25" />
     </svg>
   );
 }
@@ -146,7 +162,7 @@ export function ProblemObjective() {
   const reduceMotion = Boolean(prefersReduced);
 
   return (
-    <section className="relative overflow-hidden bg-[var(--cs-bg)] text-[var(--cs-ink)]">
+    <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1920px]"
@@ -189,7 +205,7 @@ export function ProblemObjective() {
           viewport={{ once: true, amount: 0.25 }}
           custom={1}
         >
-          <div className="overflow-hidden border border-[var(--cs-line)] bg-[#1E1E1E]">
+          <div className="overflow-hidden border border-[var(--cs-line)] bg-[var(--cs-bg)]">
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
               <span className="h-2 w-2 rounded-full bg-white/25" />
               <span className="h-2 w-2 rounded-full bg-white/25" />
@@ -202,7 +218,7 @@ export function ProblemObjective() {
               {flatGridImages.map((img) => (
                 <div
                   key={img.src}
-                  className="relative aspect-square overflow-hidden bg-[#2a2927]"
+                  className="relative aspect-square overflow-hidden bg-[var(--cs-surface)]"
                 >
                   <Image
                     src={img.src}
@@ -215,9 +231,9 @@ export function ProblemObjective() {
               ))}
             </div>
           </div>
-          <p className="mt-4 max-w-[48ch] font-sans text-[13px] leading-relaxed text-[var(--cs-muted)]">
-            Existing galleries stack images in equal tiles — grandeur, flow, and
-            spatial depth never arrive.
+          <p className="mt-4 max-w-[48ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+            기존 갤러리들은 이미지를 동일한 타일로만 쌓아 올려, 장엄함·흐름·공간의
+            깊이가 전달되지 않습니다.
           </p>
         </motion.div>
 
@@ -238,7 +254,7 @@ export function ProblemObjective() {
               <h3 className="mt-3 font-display text-[1.35rem] leading-snug tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.5rem]">
                 {problem.title}
               </h3>
-              <p className="mt-3 max-w-[28ch] font-sans text-[13px] leading-relaxed text-[var(--cs-muted)]">
+              <p className="mt-3 max-w-[28ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
                 {problem.detail}
               </p>
             </motion.div>
@@ -282,7 +298,7 @@ export function ProblemObjective() {
             return (
               <motion.article
                 key={goal.title}
-                className="border border-[var(--cs-line)] bg-[var(--cs-bg)] px-6 py-7 md:px-7 md:py-8"
+                className="border border-[var(--cs-line)] bg-[var(--cs-surface)] px-6 py-7 md:px-7 md:py-8"
                 variants={fadeUp}
                 initial={reduceMotion ? false : "hidden"}
                 whileInView="show"
@@ -298,7 +314,7 @@ export function ProblemObjective() {
                 <h3 className="mt-2.5 font-display text-[1.25rem] leading-snug tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.35rem]">
                   {goal.title}
                 </h3>
-                <p className="mt-3 max-w-[26ch] font-sans text-[13px] leading-relaxed text-[var(--cs-muted)]">
+                <p className="mt-3 max-w-[26ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
                   {goal.detail}
                 </p>
               </motion.article>

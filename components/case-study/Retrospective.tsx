@@ -29,22 +29,23 @@ const learnings = [
   {
     title: "Canvas Optimization",
     detail:
-      "Expertise in optimizing Canvas and 3D graphics rendering for stable 60fps spatial experiences.",
+      "안정적인 60fps 공간 경험을 위해 Canvas와 3D 그래픽 렌더링을 최적화했습니다.",
+    featured: true,
   },
   {
     title: "Micro Interaction",
     detail:
-      "Fine-tuning UX-focused micro-interactions so motion feels intentional, not ornamental.",
+      "장식이 아닌 의도된 움직임이 되도록, UX 중심의 마이크로 인터랙션을 다듬었습니다.",
   },
   {
     title: "Design System",
     detail:
-      "Token-driven theming that keeps visual language consistent from foundation to page views.",
+      "파운데이션부터 페이지 뷰까지 시각 언어가 일관되도록 토큰 기반 테마를 설계했습니다.",
   },
   {
     title: "Front-end Development",
     detail:
-      "Structural thinking that turns high-fidelity design intent into durable React architecture.",
+      "고해상도 디자인 의도를 견고한 React 아키텍처로 옮기는 구조적 사고를 쌓았습니다.",
   },
 ] as const;
 
@@ -53,7 +54,7 @@ export function Retrospective() {
   const reduceMotion = Boolean(prefersReduced);
 
   return (
-    <section className="relative overflow-hidden bg-[var(--cs-bg)] text-[var(--cs-ink)]">
+    <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1920px]"
@@ -63,7 +64,7 @@ export function Retrospective() {
 
       <div className="relative z-10 mx-auto grid max-w-[1920px] grid-cols-4 gap-x-5 px-6 py-20 md:grid-cols-8 md:gap-x-6 md:px-10 md:py-28 lg:grid-cols-12 lg:gap-x-6 lg:px-14 lg:py-32 xl:px-20">
         <motion.header
-          className="col-span-4 md:col-span-8 lg:col-span-12"
+          className="col-span-4 md:col-span-8 lg:col-span-10 lg:col-start-2"
           variants={fadeUp}
           initial={reduceMotion ? false : "hidden"}
           whileInView="show"
@@ -98,20 +99,20 @@ export function Retrospective() {
 
         {/* Dual perspective */}
         <motion.div
-          className="col-span-4 mt-14 md:col-span-8 lg:col-span-12 lg:mt-16"
+          className="col-span-4 mt-14 md:col-span-8 lg:col-span-10 lg:col-start-2 lg:mt-16"
           variants={fadeUp}
           initial={reduceMotion ? false : "hidden"}
           whileInView="show"
           viewport={{ once: true, amount: 0.25 }}
           custom={2}
         >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_auto_1fr] lg:items-stretch lg:gap-10">
+          <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
             {/* Design */}
-            <div className="border border-[var(--cs-line)] bg-[var(--cs-surface)] px-6 py-7 md:px-8 md:py-8">
+            <div className="flex flex-col border border-[var(--cs-line)] bg-[var(--cs-surface)] px-6 py-7 md:px-8 md:py-8">
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden
-                  className="flex h-8 w-8 items-center justify-center border border-[var(--cs-line-strong)]"
+                  className="flex h-8 w-8 items-center justify-center border border-[var(--cs-accent)]/40 text-[var(--cs-accent)]"
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <circle
@@ -128,10 +129,16 @@ export function Retrospective() {
                   Design Perspective
                 </p>
               </div>
-              <ul className="mt-8 space-y-5">
-                {designLens.map((item) => (
-                  <li key={item}>
-                    <p className="font-display text-[1.35rem] tracking-[-0.01em] md:text-[1.5rem]">
+              <ul className="mt-8 flex flex-1 flex-col justify-center divide-y divide-[var(--cs-line)]">
+                {designLens.map((item, i) => (
+                  <li
+                    key={item}
+                    className="flex items-baseline gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <span className="font-sans text-[11px] tracking-[0.14em] text-[var(--cs-muted)] tabular-nums">
+                      0{i + 1}
+                    </span>
+                    <p className="font-display text-[1.25rem] tracking-[-0.01em] md:text-[1.4rem]">
                       {item}
                     </p>
                   </li>
@@ -140,43 +147,41 @@ export function Retrospective() {
             </div>
 
             {/* Bridge */}
-            <div className="flex flex-col items-center justify-center gap-3 py-2 lg:py-0">
-              <motion.span
+            <div className="flex flex-col items-center justify-center gap-4 py-2 lg:px-2 lg:py-0">
+              <motion.div
                 aria-hidden
-                className="hidden font-sans text-lg text-[var(--cs-ink)]/35 lg:block"
+                className="hidden h-10 w-px bg-[var(--cs-line-strong)] lg:block"
                 animate={
-                  reduceMotion ? undefined : { opacity: [0.35, 0.8, 0.35] }
+                  reduceMotion
+                    ? undefined
+                    : { opacity: [0.35, 0.9, 0.35], scaleY: [0.85, 1, 0.85] }
                 }
                 transition={{
                   duration: 2.4,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-              >
-                ↕
-              </motion.span>
-              <div className="border border-[var(--cs-ink)] bg-[var(--cs-ink)] px-5 py-3 text-center">
-                <p className="font-sans text-[9px] tracking-[0.22em] text-[var(--cs-bg)]/50 uppercase">
+              />
+              <div className="border border-[var(--cs-accent)] bg-[var(--cs-accent)] px-6 py-4 text-center">
+                <p className="font-sans text-[9px] tracking-[0.22em] text-[var(--cs-bg)]/55 uppercase">
                   Bridge
                 </p>
-                <p className="mt-1 font-display text-base tracking-[-0.01em] text-[var(--cs-bg)] md:text-lg">
+                <p className="mt-1.5 font-display text-base tracking-[-0.01em] text-[var(--cs-bg)] md:text-lg">
                   Design Engineering
                 </p>
               </div>
-              <span
+              <div
                 aria-hidden
-                className="font-sans text-lg text-[var(--cs-ink)]/35 lg:hidden"
-              >
-                ↕
-              </span>
+                className="h-10 w-px bg-[var(--cs-line-strong)] lg:block"
+              />
             </div>
 
             {/* Engineering */}
-            <div className="border border-[var(--cs-line)] bg-[var(--cs-surface)] px-6 py-7 md:px-8 md:py-8">
+            <div className="flex flex-col border border-[var(--cs-line)] bg-[var(--cs-surface)] px-6 py-7 md:px-8 md:py-8">
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden
-                  className="flex h-8 w-8 items-center justify-center border border-[var(--cs-line-strong)]"
+                  className="flex h-8 w-8 items-center justify-center border border-[var(--cs-accent)]/40 text-[var(--cs-accent)]"
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <rect
@@ -199,10 +204,16 @@ export function Retrospective() {
                   Engineering Perspective
                 </p>
               </div>
-              <ul className="mt-8 space-y-5">
-                {engineeringLens.map((item) => (
-                  <li key={item}>
-                    <p className="font-display text-[1.35rem] tracking-[-0.01em] md:text-[1.5rem]">
+              <ul className="mt-8 flex flex-1 flex-col justify-center divide-y divide-[var(--cs-line)]">
+                {engineeringLens.map((item, i) => (
+                  <li
+                    key={item}
+                    className="flex items-baseline gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <span className="font-sans text-[11px] tracking-[0.14em] text-[var(--cs-muted)] tabular-nums">
+                      0{i + 1}
+                    </span>
+                    <p className="font-display text-[1.25rem] tracking-[-0.01em] md:text-[1.4rem]">
                       {item}
                     </p>
                   </li>
@@ -211,70 +222,105 @@ export function Retrospective() {
             </div>
           </div>
 
-          <p className="mt-8 max-w-[58ch] font-sans text-[14px] leading-relaxed text-[var(--cs-muted)]">
-            Bridged the gap between design and development — connecting the
-            visual intuition of designers with the structural thinking of
-            front-end engineers.
+          <p className="mx-auto mt-8 max-w-[48ch] text-center font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            디자인과 개발 사이의 간극을 메웠습니다. 디자이너의 시각적 직관과
+            프론트엔드 엔지니어의 구조적 사고를 연결했습니다.
           </p>
         </motion.div>
 
         {/* Key Learnings */}
         <motion.div
-          className="col-span-4 mt-16 md:col-span-8 lg:col-span-12 lg:mt-20"
+          className="col-span-4 mt-16 md:col-span-8 lg:col-span-10 lg:col-start-2 lg:mt-20"
           variants={fadeUp}
           initial={reduceMotion ? false : "hidden"}
           whileInView="show"
           viewport={{ once: true, amount: 0.2 }}
           custom={3}
         >
-          <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
-            Key Learnings
-          </p>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {learnings.map((item, i) => (
+          <div className="flex items-end justify-between gap-4 border-b border-[var(--cs-line)] pb-4">
+            <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
+              Key Learnings
+            </p>
+            <p className="hidden font-sans text-[11px] tracking-[0.08em] text-[var(--cs-muted)] sm:block">
+              04 insights
+            </p>
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+            {learnings.map((item, i) => {
+              const featured = "featured" in item && item.featured;
+              return (
               <motion.article
                 key={item.title}
-                className="flex flex-col border border-[var(--cs-line)] bg-[var(--cs-surface)] px-5 py-6 md:px-6 md:py-7"
+                className={`group relative flex flex-col bg-[var(--cs-surface)] px-5 py-6 md:px-5 md:py-7 ${
+                  featured
+                    ? "border-2 border-[var(--cs-line-strong)]"
+                    : "border border-[var(--cs-line)]"
+                }`}
                 variants={fadeUp}
                 initial={reduceMotion ? false : "hidden"}
                 whileInView="show"
                 viewport={{ once: true }}
                 custom={4 + i}
               >
-                <p className="font-sans text-[10px] tracking-[0.2em] text-[var(--cs-muted)] uppercase">
-                  0{i + 1}
-                </p>
-                <h3 className="mt-3 font-display text-[1.2rem] leading-snug tracking-[-0.01em] md:text-[1.3rem]">
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-px origin-left bg-[var(--cs-accent)] transition-transform duration-500 group-hover:scale-x-100"
+                  style={{ transform: featured ? "scaleX(1)" : "scaleX(0.28)" }}
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-sans text-[10px] tracking-[0.2em] text-[var(--cs-accent)] uppercase">
+                    0{i + 1}
+                  </p>
+                  {featured ? (
+                    <p className="font-sans text-[9px] tracking-[0.18em] text-[var(--cs-accent)] uppercase">
+                      Highlight
+                    </p>
+                  ) : null}
+                </div>
+                <h3 className="mt-4 font-display text-[1.15rem] leading-snug tracking-[-0.01em] md:text-[1.25rem]">
                   {item.title}
                 </h3>
-                <p className="mt-3 flex-1 font-sans text-[13px] leading-relaxed text-[var(--cs-muted)]">
+                <p className="mt-3 flex-1 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
                   {item.detail}
                 </p>
               </motion.article>
-            ))}
+              );
+            })}
           </div>
         </motion.div>
 
-        {/* Final Takeaway */}
+        {/* Final Takeaway — centered */}
         <motion.div
-          className="col-span-4 mt-16 border-t border-[var(--cs-line)] pt-14 md:col-span-8 lg:col-span-12 lg:mt-20 lg:pt-16"
+          className="col-span-4 mt-20 flex flex-col items-center border-t border-[var(--cs-line)] pt-16 text-center md:col-span-8 lg:col-span-10 lg:col-start-2 lg:mt-24 lg:pt-20"
           variants={fadeUp}
           initial={reduceMotion ? false : "hidden"}
           whileInView="show"
           viewport={{ once: true, amount: 0.4 }}
           custom={8}
         >
-          <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
+          <p className="font-sans text-[10px] tracking-[0.28em] text-[var(--cs-accent)] uppercase">
             Final Takeaway
           </p>
-          <blockquote className="mt-6 max-w-[28ch] font-display text-[clamp(1.6rem,3.2vw,2.75rem)] leading-[1.2] font-medium tracking-[-0.02em] text-[var(--cs-ink)] md:max-w-[22ch]">
-            “I bridge visual design and engineering to create immersive digital
-            experiences.”
+          <div
+            aria-hidden
+            className="mt-3 h-px w-10 bg-[var(--cs-accent)]"
+          />
+          <blockquote className="mt-5 font-display text-[clamp(1.4rem,2.6vw,2.35rem)] leading-[1.3] font-medium tracking-[-0.02em] text-[var(--cs-ink)]">
+            <span className="block sm:whitespace-nowrap">
+              “I bridge visual design and engineering to transform
+            </span>
+            <span className="block sm:whitespace-nowrap">
+              creative ideas into production-ready digital experiences.”
+            </span>
           </blockquote>
-          <p className="mt-8 max-w-[48ch] font-sans text-[14px] leading-relaxed text-[var(--cs-muted)]">
-            What I learned: optimizing Canvas and 3D rendering, and sharpening
-            UX-focused micro-interactions — so design intent survives all the
-            way into production code.
+          <p className="mt-6 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)] md:text-[16px]">
+            <span className="block sm:whitespace-nowrap">
+              Canvas·3D 렌더링 최적화와 UX 중심 마이크로 인터랙션을 구현하며,
+            </span>
+            <span className="block sm:whitespace-nowrap">
+              디자인 의도가 프로덕션 코드에서도 일관되게 유지되도록 설계하는 방법을
+              익혔습니다.
+            </span>
           </p>
         </motion.div>
       </div>

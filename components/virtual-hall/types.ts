@@ -22,37 +22,36 @@ export const PLAYER_RADIUS = 0.35;
 
 /** Wall / pedestal placements for all six works */
 export const PLACEMENTS: HallPlacement[] = [
-  // Left wall (−X), facing inward
   {
     slug: "ember-field",
-    position: [-ROOM.width / 2 + 0.06, 1.55, -4.2],
+    position: [-ROOM.width / 2 + 0.06, 1.7, -5.6],
     rotationY: Math.PI / 2,
   },
   {
     slug: "verdant-interval",
-    position: [-ROOM.width / 2 + 0.06, 1.5, 3.8],
+    position: [-ROOM.width / 2 + 0.06, 1.5, 6.8],
     rotationY: Math.PI / 2,
   },
   // Right wall (+X)
   {
     slug: "violet-impasto",
-    position: [ROOM.width / 2 - 0.06, 1.65, -4.0],
+    position: [ROOM.width / 2 - 0.06, 1.65, -4.8],
     rotationY: -Math.PI / 2,
   },
   {
     slug: "gold-arc",
-    position: [ROOM.width / 2 - 0.06, 1.45, 3.5],
+    position: [ROOM.width / 2 - 0.06, 1.45, 6.4],
     rotationY: -Math.PI / 2,
   },
-  // Pedestal sculptures — centered in the entrance sightline
-  {
-    slug: "silver-aperture",
-    position: [1.85, 0, 1.6],
-    rotationY: 0.15,
-  },
+  // Bronze left of painting / nearer camera; silver on the right
   {
     slug: "bronze-ascent",
-    position: [-1.85, 0, 2.4],
-    rotationY: -0.12,
+    position: [-1.35, 0, 3.35],
+    rotationY: 1.05,
+  },
+  {
+    slug: "silver-aperture",
+    position: [1.85, 0, 0.15],
+    rotationY: 0.9,
   },
 ];

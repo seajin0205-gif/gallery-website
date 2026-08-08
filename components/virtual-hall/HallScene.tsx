@@ -200,7 +200,7 @@ export function HallScene({
       {ready && (
         <Canvas
           shadows
-          camera={{ fov: 62, near: 0.08, far: 42, position: [0, 1.62, 6.5] }}
+          camera={{ fov: 70, near: 0.05, far: 48, position: [0, 1.62, 7.6] }}
           gl={{
             antialias: true,
             toneMapping: THREE.ACESFilmicToneMapping,
@@ -241,7 +241,7 @@ export function HallScene({
             clickWalk.current = true;
             window.setTimeout(() => {
               clickWalk.current = false;
-            }, 700);
+            }, 380);
           }}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[rgba(18,17,15,0.28)] text-center transition-opacity hover:bg-[rgba(18,17,15,0.34)]"
         >

@@ -5,10 +5,12 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import {
   EYE_HEIGHT,
+  PLACEMENTS,
   PLAYER_RADIUS,
   ROOM,
   WALK_SPEED,
 } from "./types";
+import { artworks } from "@/data/artworks";
 
 type PlayerControlsProps = {
   /** Hall interaction enabled (entered, no pointer lock) */
@@ -24,6 +26,31 @@ type PlayerControlsProps = {
 
 const HALF_W = ROOM.width / 2 - PLAYER_RADIUS - 0.15;
 const HALF_D = ROOM.depth / 2 - PLAYER_RADIUS - 0.15;
+
+/** Keep the camera out of pedestal / sculpture volumes (near-plane clip). */
+const PEDESTALS = PLACEMENTS.filter((p) => {
+  const work = artworks.find((w) => w.slug === p.slug);
+  return work?.kind === "sculpture";
+}).map((p) => ({
+  x: p.position[0],
+  z: p.position[2],
+  radius: 0.95,
+}));
+
+function resolvePedestalCollisions(pos: THREE.Vector3) {
+  for (const ped of PEDESTALS) {
+    const dx = pos.x - ped.x;
+    const dz = pos.z - ped.z;
+    const minDist = ped.radius + PLAYER_RADIUS;
+    const distSq = dx * dx + dz * dz;
+    if (distSq < minDist * minDist && distSq > 1e-8) {
+      const dist = Math.sqrt(distSq);
+      const push = (minDist - dist) / dist;
+      pos.x += dx * push;
+      pos.z += dz * push;
+    }
+  }
+}
 
 export function PlayerControls({
   active,
@@ -43,7 +70,7 @@ export function PlayerControls({
   const right = useRef(new THREE.Vector3());
 
   useEffect(() => {
-    camera.position.set(0, EYE_HEIGHT, 6.5);
+    camera.position.set(0, EYE_HEIGHT, 7.6);
     euler.current.set(0, 0, 0);
     camera.quaternion.setFromEuler(euler.current);
   }, [camera]);
@@ -157,6 +184,7 @@ export function PlayerControls({
 
     camera.position.x = Math.max(-HALF_W, Math.min(HALF_W, camera.position.x));
     camera.position.z = Math.max(-HALF_D, Math.min(HALF_D, camera.position.z));
+    resolvePedestalCollisions(camera.position);
 
     const speed = velocity.current.length();
     if (!reduceMotion && speed > 0.4) {

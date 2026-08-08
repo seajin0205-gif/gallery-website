@@ -12,61 +12,80 @@ type ArtworkMeshProps = {
   isCurrent: boolean;
   isSelected: boolean;
   onSelect: (slug: string) => void;
+  /** Extra scale on top of PAINT_SCALE (hero preview, etc.) */
+  scaleMultiplier?: number;
 };
 
 function cmToM(cm: number) {
   return cm / 100;
 }
 
-function prepareTexture(texture: THREE.Texture) {
+/** Max painting height so frames clear floor and ceiling in the hall */
+const ROOM_SAFE_PAINT_H = 2.7;
+
+/** Extra display scale for hero-facing wall works */
+const PAINT_SCALE: Record<string, number> = {
+  "ember-field": 1.28,
+};
+
+function prepareTexture(texture: THREE.Texture, opts?: { cutout?: boolean }) {
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 16;
-  texture.generateMipmaps = true;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = opts?.cutout ? 8 : 16;
+  if (opts?.cutout) {
+    // Mipmaps smear binary alpha into gray fringes around the silhouette.
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+  } else {
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+  }
   texture.needsUpdate = true;
 }
 
-function cutoutSrcFor(work: Artwork) {
-  if (work.slug === "bronze-ascent") return "/sculpture-cutout.png";
-  if (work.slug === "silver-aperture") return "/silver-sculpture-cutout.png";
+function sculptureSrcFor(work: Artwork) {
+  if (work.slug === "bronze-ascent") return "/bronze-sculpture-isolated.png?v=sit1";
+  if (work.slug === "silver-aperture") return "/silver-sculpture-isolated.png?v=nopod1";
   return work.textureImage;
 }
 
-/** Photo silhouette cutout — keeps the catalog shape, stands in 3D on a pedestal */
-function useCutoutMaterial(texture: THREE.Texture, isSilver: boolean) {
+function useSculptureMaterial(
+  texture: THREE.Texture,
+  opts: { isSilver: boolean; cutout: boolean },
+) {
   return useMemo(() => {
-    const mat = new THREE.MeshStandardMaterial({
+    if (opts.cutout) {
+      return new THREE.MeshStandardMaterial({
+        map: texture,
+        alphaTest: 0.35,
+        transparent: false,
+        roughness: opts.isSilver ? 0.4 : 0.38,
+        metalness: opts.isSilver ? 0.4 : 0.48,
+        envMapIntensity: opts.isSilver ? 0.55 : 0.62,
+        side: THREE.DoubleSide,
+        depthWrite: true,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      });
+    }
+    return new THREE.MeshStandardMaterial({
       map: texture,
-      transparent: true,
-      alphaTest: 0.12,
-      roughness: isSilver ? 0.32 : 0.38,
-      metalness: isSilver ? 0.35 : 0.28,
-      envMapIntensity: isSilver ? 0.85 : 0.7,
-      side: THREE.DoubleSide,
+      transparent: false,
+      roughness: 0.42,
+      metalness: 0.14,
+      envMapIntensity: 0.4,
+      side: THREE.FrontSide,
       depthWrite: true,
-      emissive: new THREE.Color("#ffffff"),
-      emissiveMap: texture,
-      emissiveIntensity: 0.22,
     });
-    mat.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-         if (diffuseColor.r + diffuseColor.g + diffuseColor.b < 0.07) discard;
-        `,
-      );
-    };
-    mat.customProgramCacheKey = () => "sculpture-cutout-luma";
-    return mat;
-  }, [texture, isSilver]);
+  }, [texture, opts.isSilver, opts.cutout]);
 }
 
 function SculptureMesh({
   work,
   position,
   rotationY,
-  isCurrent,
   onSelect,
 }: {
   work: Artwork;
@@ -75,62 +94,133 @@ function SculptureMesh({
   isCurrent: boolean;
   onSelect: (slug: string) => void;
 }) {
-  const texture = useTexture(cutoutSrcFor(work));
-  useLayoutEffect(() => {
-    prepareTexture(texture);
-  }, [texture]);
-
   const isSilver = work.slug === "silver-aperture";
-  const material = useCutoutMaterial(texture, isSilver);
+  const isBronze = work.slug === "bronze-ascent";
+  const cutout = isSilver || isBronze;
+  const texture = useTexture(sculptureSrcFor(work));
+  useLayoutEffect(() => {
+    prepareTexture(texture, { cutout });
+  }, [texture, cutout]);
 
-  const w = cmToM(work.widthCm);
-  const h = cmToM(work.heightCm);
-  const scale = 1.22;
-  const artH = Math.min(h * scale, 2.15);
-  const artW = (w / h) * artH;
-  const pedestalW = Math.max(artW * 0.55, 0.5);
+  const material = useSculptureMaterial(texture, { isSilver, cutout });
+
+  const img = texture.image as { width?: number; height?: number } | undefined;
+  const texW = img?.width ?? work.imageWidth;
+  const texH = img?.height ?? work.imageHeight;
+  const aspect = texW / Math.max(texH, 1);
+
   const pedestalH = 0.78;
+  const plinthH = 0.045;
+  const plinthTop = pedestalH + plinthH;
+  const artH = Math.min(
+    cmToM(work.heightCm) * (isBronze ? 1.28 : 0.95),
+    isBronze ? 2.05 : 1.5,
+  );
+  const artW = artH * aspect;
+  const pedestalW = Math.max(Math.min(artW * 0.62, 0.85), 0.52);
+  const plinthW = pedestalW * 1.18;
+  const plinthD = pedestalW * 1.28;
+  // Plate slightly forward of the column
+  const plinthZ = plinthD * 0.08;
+  // Opaque silhouette sits on the plate (compensate cutout bottom padding)
+  const bottomPadPx = isBronze ? 10 : isSilver ? 10 : 0;
+  const bottomPadFrac = bottomPadPx / Math.max(texH, 1);
+  const sitGap = 0.01;
+  const sculptureY =
+    plinthTop + sitGap + artH / 2 - bottomPadFrac * artH;
+  // On the plate, past the column front so the foot isn't buried/clipped
+  const columnFront = pedestalW * 0.5;
+  const plinthFront = plinthZ + plinthD / 2;
+  const sculptureZ = Math.min(
+    columnFront + 0.03,
+    plinthFront - 0.04,
+  );
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Pedestal column */}
       <mesh position={[0, pedestalH / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[pedestalW, pedestalH, pedestalW]} />
         <meshStandardMaterial
-          color="#d4d0c8"
-          roughness={0.78}
-          metalness={0.04}
-          envMapIntensity={0.2}
+          color="#f2efe8"
+          roughness={0.72}
+          metalness={0.03}
+          envMapIntensity={0.18}
         />
       </mesh>
-      <mesh position={[0, pedestalH + 0.02, 0]} receiveShadow castShadow>
-        <boxGeometry args={[pedestalW * 1.06, 0.045, pedestalW * 1.06]} />
+      {/* Flat top plate */}
+      <mesh
+        position={[0, pedestalH + plinthH / 2, plinthZ]}
+        receiveShadow
+        castShadow
+      >
+        <boxGeometry args={[plinthW, plinthH, plinthD]} />
         <meshStandardMaterial
-          color="#ebe7df"
-          roughness={0.55}
-          metalness={0.06}
-          envMapIntensity={0.25}
+          color="#f7f4ee"
+          roughness={0.48}
+          metalness={0.04}
+          envMapIntensity={0.22}
+        />
+      </mesh>
+
+      {/* Soft contact shadow on the plate */}
+      <mesh
+        position={[0, plinthTop + 0.0015, sculptureZ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        renderOrder={1}
+      >
+        <circleGeometry args={[Math.min(artW * 0.34, plinthW * 0.38), 48]} />
+        <meshBasicMaterial
+          color="#2a2620"
+          transparent
+          opacity={0.18}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh
+        position={[0, plinthTop + 0.0025, sculptureZ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        renderOrder={2}
+      >
+        <circleGeometry args={[Math.min(artW * 0.17, plinthW * 0.2), 40]} />
+        <meshBasicMaterial
+          color="#1c1b19"
+          transparent
+          opacity={0.22}
+          depthWrite={false}
         />
       </mesh>
 
       <pointLight
-        position={[0.35, pedestalH + artH * 0.55, 0.85]}
-        intensity={1.15}
-        color={isSilver ? "#eef4ff" : "#ffe4c4"}
+        position={[0.35, plinthTop + artH * 0.55, sculptureZ + 0.85]}
+        intensity={isSilver ? 0.85 : 1.0}
+        color={isSilver ? "#f5f0e8" : "#ffe4c4"}
         distance={4.5}
         decay={2}
       />
       <pointLight
-        position={[-0.4, pedestalH + artH * 0.35, 0.55]}
-        intensity={0.55}
+        position={[-0.4, plinthTop + artH * 0.35, sculptureZ + 0.55]}
+        intensity={isSilver ? 0.55 : 0.55}
         color="#fff8f0"
         distance={3.2}
         decay={2}
       />
+      {isSilver || isBronze ? (
+        <pointLight
+          position={[0.55, plinthTop + artH * 0.45, sculptureZ + 0.35]}
+          intensity={isBronze ? 0.4 : 0.35}
+          color={isBronze ? "#f0d8b8" : "#ebe4da"}
+          distance={3.0}
+          decay={2}
+        />
+      ) : null}
 
+      {/* Sculpture resting on the top plate */}
       <mesh
-        position={[0, pedestalH + 0.04 + artH / 2, 0]}
+        position={[0, sculptureY, sculptureZ]}
         castShadow
         material={material}
+        renderOrder={3}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(work.slug);
@@ -145,7 +235,6 @@ function SculptureMesh({
         <planeGeometry args={[artW, artH]} />
       </mesh>
 
-      {isCurrent && <CurrentMarker y={pedestalH + artH + 0.25} />}
     </group>
   );
 }
@@ -157,14 +246,47 @@ function PaintingMesh({
   isCurrent,
   isSelected,
   onSelect,
+  scaleMultiplier = 1,
 }: ArtworkMeshProps) {
   const texture = useTexture(work.textureImage);
   useLayoutEffect(() => {
     prepareTexture(texture);
   }, [texture]);
 
-  const w = cmToM(work.widthCm);
-  const h = cmToM(work.heightCm);
+  // Prefer image aspect so the canvas is never cropped or stretched in 3D.
+  const img = texture.image as { width?: number; height?: number } | undefined;
+  const texW = img?.width ?? work.imageWidth;
+  const texH = img?.height ?? work.imageHeight;
+  const aspect = texW / Math.max(texH, 1);
+
+  const catalogW = cmToM(work.widthCm);
+  const catalogH = cmToM(work.heightCm);
+  const catalogAspect = catalogW / Math.max(catalogH, 0.01);
+  // If catalog cm disagree with the photo, trust the photo aspect and keep the
+  // longer catalog edge as the size reference.
+  let w = catalogW;
+  let h = catalogH;
+  if (Math.abs(aspect - catalogAspect) / catalogAspect > 0.08) {
+    if (aspect >= 1) {
+      w = Math.max(catalogW, catalogH * aspect);
+      h = w / aspect;
+    } else {
+      h = Math.max(catalogH, catalogW / aspect);
+      w = h * aspect;
+    }
+  }
+  const paintScale = (PAINT_SCALE[work.slug] ?? 1) * scaleMultiplier;
+  w *= paintScale;
+  h *= paintScale;
+  // Keep wall paintings inside the room volume (below ceiling, above floor).
+  // Hero multipliers may exceed the default safe height; leave a small ceiling gap.
+  const maxH = Math.min(ROOM_SAFE_PAINT_H * Math.max(scaleMultiplier, 1), 3.35);
+  if (h > maxH) {
+    const s = maxH / h;
+    h = maxH;
+    w *= s;
+  }
+
   const frameColor = isSelected || isCurrent ? "#2a2824" : "#1c1b19";
   const frameDepth = 0.055;
   const frameBorder = 0.048;

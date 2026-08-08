@@ -41,18 +41,18 @@ const features: FeaturePanel[] = [
     image: "/virtual-hall-3d.png",
     imageAlt:
       "Aura Gallery 3D virtual hall — first-person view of artworks and sculptures in space",
-    objectPosition: "object-center",
+    objectPosition: "object-[center_58%]",
     overlays: [
       {
         title: "Z-axis Navigation",
         detail:
-          "Zoom and pan shift depth between works — gaze and scroll move you through space.",
+          "줌과 팬으로 작품 간 깊이를 전환합니다. 시선과 스크롤이 공간을 이동합니다.",
         anchor: "top-[14%] left-[6%] md:left-[8%] max-w-[280px]",
       },
       {
         title: "Lighting & Shadow",
         detail:
-          "Virtual spotlights respond to the cursor — light follows looking.",
+          "가상 스포트라이트가 커서에 반응합니다. 빛이 시선을 따릅니다.",
         anchor: "bottom-[14%] right-[6%] md:right-[8%] max-w-[260px]",
       },
     ],
@@ -69,13 +69,13 @@ const features: FeaturePanel[] = [
       {
         title: "High-Resolution Inspection",
         detail:
-          "Lossless zoom into texture and brush detail without leaving the wall.",
+          "벽을 떠나지 않고도 질감과 붓질을 손실 없이 확대해 살펴봅니다.",
         anchor: "top-[14%] right-[6%] md:right-[8%] max-w-[280px]",
       },
       {
         title: "Contextual Audio & Guide",
         detail:
-          "Ambient sound and curation notes follow the viewing path.",
+          "앰비언트 사운드와 큐레이션 노트가 관람 경로를 따라갑니다.",
         anchor: "bottom-[14%] left-[6%] md:left-[8%] max-w-[280px]",
       },
     ],
@@ -84,18 +84,18 @@ const features: FeaturePanel[] = [
     index: "03",
     title: "Interactive Spatial Map",
     visual: "floor-plan",
-    tone: "light",
+    tone: "dark",
     overlays: [
       {
         title: "You Are Here",
         detail:
-          "Live position on the exhibition floor plan — know where you stand in the hall.",
+          "전시장 평면도에 실시간 위치를 표시해, 홀에서 어디에 서 있는지 알 수 있습니다.",
         anchor: "top-[12%] left-[5%] md:left-[6%] max-w-[260px]",
       },
       {
         title: "Instant Navigation",
         detail:
-          "Tap a room or work on the mini-map to jump straight to that place in the space.",
+          "미니맵에서 방이나 작품을 탭하면 해당 공간으로 바로 이동합니다.",
         anchor: "bottom-[12%] right-[5%] md:right-[6%] max-w-[270px]",
       },
     ],
@@ -107,7 +107,7 @@ export function KeyFeatures() {
   const reduceMotion = Boolean(prefersReduced);
 
   return (
-    <section className="relative overflow-hidden bg-[var(--cs-bg)] text-[var(--cs-ink)]">
+    <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1920px]"
@@ -175,9 +175,11 @@ export function KeyFeatures() {
 
                 <div
                   className={`relative overflow-hidden ${
-                    isLight
-                      ? "min-h-[min(72vh,720px)] border border-[var(--cs-line)] bg-[var(--cs-product)] md:min-h-[560px]"
-                      : "aspect-[16/10] bg-[#12110f] md:aspect-[21/10]"
+                    feature.visual === "floor-plan"
+                      ? "min-h-[min(72vh,720px)] bg-[var(--cs-bg)] md:min-h-[560px]"
+                      : isLight
+                        ? "min-h-[min(72vh,720px)] border border-[var(--cs-line)] bg-[var(--cs-product)] md:min-h-[560px]"
+                        : "aspect-[16/10] bg-[var(--cs-bg)] md:aspect-[16/9]"
                   }`}
                 >
                   {feature.visual === "floor-plan" ? (
@@ -199,7 +201,7 @@ export function KeyFeatures() {
                   {!isLight ? (
                     <div
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12110f]/70 via-[#12110f]/15 to-[#12110f]/35"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--cs-bg)]/55 via-[var(--cs-bg)]/10 to-[var(--cs-bg)]/25"
                     />
                   ) : (
                     <div
@@ -242,7 +244,7 @@ export function KeyFeatures() {
                       className={`absolute z-10 ${overlay.anchor} border px-4 py-3.5 backdrop-blur-[6px] md:px-5 md:py-4 ${
                         isLight
                           ? "border-[#1c1b19]/12 bg-white/92 text-[#1c1b19]"
-                          : "border-white/25 bg-[#12110f]/72"
+                          : "border-white/25 bg-[var(--cs-bg)]/72"
                       }`}
                       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                       whileInView={{ opacity: 1, y: 0 }}
@@ -261,7 +263,7 @@ export function KeyFeatures() {
                         {overlay.title}
                       </p>
                       <p
-                        className={`mt-2 font-sans text-[12px] leading-relaxed md:text-[13px] ${
+                        className={`mt-2 font-sans text-[14px] leading-relaxed md:text-[15px] ${
                           isLight ? "text-[#1c1b19]/85" : "text-white/90"
                         }`}
                       >
@@ -313,7 +315,7 @@ export function KeyFeatures() {
                   {feature.index === "03" ? (
                     <motion.p
                       aria-hidden
-                      className="pointer-events-none absolute bottom-[18%] left-[6%] z-10 hidden font-sans text-[10px] tracking-[0.2em] text-[#6b6862] uppercase md:block"
+                      className="pointer-events-none absolute bottom-[18%] left-[6%] z-10 hidden font-sans text-[10px] tracking-[0.2em] text-white/50 uppercase md:block"
                       initial={reduceMotion ? false : { opacity: 0 }}
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}

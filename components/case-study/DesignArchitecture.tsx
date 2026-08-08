@@ -16,26 +16,41 @@ const fadeUp = {
 const hierarchy = [
   {
     label: "Design Tokens",
-    detail: "Color · Typography · Spacing · Motion Curve",
+    detail: "컬러 · 타이포그래피 · 스페이싱 · 모션 커브",
   },
   {
     label: "Foundation",
-    detail: "Buttons · Badges · Icons",
+    detail: "버튼 · 배지 · 아이콘",
   },
   {
     label: "Gallery Modules",
-    detail: "Artwork Frame · Exhibition Wall · Spotlight",
+    detail: "작품 프레임 · 전시 벽 · 스포트라이트",
   },
   {
     label: "Page Views",
-    detail: "Main Hall · Room A · Artwork Detail Modal",
+    detail: "메인 홀 · Room A · 작품 상세 모달",
   },
 ] as const;
 
 const challenges = [
-  { problem: "Large Images", solution: "Virtualization" },
-  { problem: "Animation", solution: "Canvas" },
-  { problem: "Scroll Lag", solution: "will-change" },
+  {
+    problem: "Large Images",
+    problemDetail: "고해상도 작품이 DOM·메모리를 과하게 점유해 스크롤이 무거워짐",
+    solution: "Virtualization",
+    solutionDetail: "뷰포트에 보이는 작품만 로드해 렌더 부담을 줄임",
+  },
+  {
+    problem: "Animation",
+    problemDetail: "오버레이 모션이 메인 스레드를 점유해 프레임이 떨어짐",
+    solution: "Canvas",
+    solutionDetail: "GPU 친화 Canvas로 그려 인터랙션과 렌더를 분리",
+  },
+  {
+    problem: "Scroll Lag",
+    problemDetail: "레이아웃 thrashing으로 스크롤이 끊기고 버벅임",
+    solution: "will-change",
+    solutionDetail: "합성 레이어를 미리 잡아 60fps 스크롤을 유지",
+  },
 ] as const;
 
 const results = [
@@ -46,14 +61,14 @@ const results = [
 ] as const;
 
 const tokenSwatches = [
-  { name: "CS Bg", hex: "#141312" },
-  { name: "Surface", hex: "#1F1E1C" },
-  { name: "CS Ink", hex: "#F2F0EB", border: true },
-  { name: "Muted", hex: "#9A9690" },
-  { name: "Gallery", hex: "#FFFFFF", border: true },
-  { name: "Product", hex: "#F8F7F5", border: true },
-  { name: "G. Ink", hex: "#1C1B19" },
+  { name: "Bg", hex: "#FFFFFF", border: true },
+  { name: "Bright", hex: "#FFFFFF", border: true },
+  { name: "Ink", hex: "#1C1B19" },
+  { name: "Muted", hex: "#6B6862" },
   { name: "Accent", hex: "#8A7A5C" },
+  { name: "Overlay", hex: "#12110F" },
+  { name: "Line", hex: "#E8E7E4", border: true },
+  { name: "Select", hex: "#D4CBB8", border: true },
 ] as const;
 
 export function DesignArchitecture() {
@@ -61,7 +76,7 @@ export function DesignArchitecture() {
   const reduceMotion = Boolean(prefersReduced);
 
   return (
-    <section className="relative overflow-hidden bg-[var(--cs-bg)] text-[var(--cs-ink)]">
+    <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1920px]"
@@ -134,7 +149,7 @@ export function DesignArchitecture() {
                   <p className="font-display text-[1.2rem] leading-snug tracking-[-0.01em] md:text-[1.35rem]">
                     {node.label}
                   </p>
-                  <p className="mt-1.5 font-sans text-[13px] leading-relaxed text-[var(--cs-muted)]">
+                  <p className="mt-1.5 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
                     {node.detail}
                   </p>
                 </div>
@@ -143,9 +158,9 @@ export function DesignArchitecture() {
           </ol>
         </motion.div>
 
-        {/* RIGHT 45% — Previews */}
+        {/* RIGHT 45% — Gallery design system, case-study chrome */}
         <motion.div
-          className="col-span-4 mt-14 space-y-8 md:col-span-8 lg:col-span-5 lg:col-start-8 lg:mt-16"
+          className="col-span-4 mt-14 space-y-10 md:col-span-8 lg:col-span-5 lg:col-start-8 lg:mt-16"
           variants={fadeUp}
           initial={reduceMotion ? false : "hidden"}
           whileInView="show"
@@ -155,13 +170,16 @@ export function DesignArchitecture() {
           {/* Design Tokens */}
           <div>
             <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
-              Design Tokens Preview
+              Gallery Design Tokens
             </p>
-            <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-2.5">
+            <p className="mt-2 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+              AURA 갤러리 사이트에 적용된 컬러·타이포·모션 토큰입니다.
+            </p>
+            <div className="mt-5 grid grid-cols-4 gap-2.5">
               {tokenSwatches.map((swatch) => (
-                <div key={swatch.name} className="group">
+                <div key={swatch.name}>
                   <div
-                    className={`aspect-square ${swatch.border ? "border border-[var(--cs-line)]" : ""}`}
+                    className="aspect-square border border-[var(--cs-line)]"
                     style={{ backgroundColor: swatch.hex }}
                     title={`${swatch.name} ${swatch.hex}`}
                   />
@@ -176,7 +194,7 @@ export function DesignArchitecture() {
                 <p className="font-sans text-[9px] tracking-[0.18em] text-[var(--cs-muted)] uppercase">
                   Display
                 </p>
-                <p className="mt-1 font-display text-xl tracking-[-0.01em]">
+                <p className="mt-1 font-display text-xl tracking-[-0.01em] text-[var(--cs-ink)]">
                   Newsreader
                 </p>
               </div>
@@ -184,7 +202,7 @@ export function DesignArchitecture() {
                 <p className="font-sans text-[9px] tracking-[0.18em] text-[var(--cs-muted)] uppercase">
                   Sans
                 </p>
-                <p className="mt-1 font-sans text-sm tracking-[0.04em]">
+                <p className="mt-1 font-sans text-sm tracking-[0.04em] text-[var(--cs-ink)]">
                   Source Sans 3
                 </p>
               </div>
@@ -211,8 +229,8 @@ export function DesignArchitecture() {
               <span className="inline-flex items-center gap-2 border border-[var(--cs-line-strong)] px-5 py-2.5 font-sans text-[11px] tracking-[0.18em] text-[var(--cs-ink)] uppercase">
                 Outline
               </span>
-              <span className="group relative inline-flex items-center gap-2 pb-1 font-sans text-[11px] tracking-[0.16em] text-[var(--cs-ink)] uppercase">
-                Text link
+              <span className="relative inline-flex items-center gap-2 pb-1.5 font-sans text-[11px] tracking-[0.14em] text-[var(--cs-ink)] uppercase">
+                Enter the space
                 <span aria-hidden>→</span>
                 <span
                   aria-hidden
@@ -228,9 +246,27 @@ export function DesignArchitecture() {
               Components
             </p>
             <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="col-span-2 border border-[var(--cs-line)] bg-[var(--cs-surface)] px-5 py-5">
+                <p className="font-sans text-[10px] tracking-[0.22em] text-[var(--cs-muted)] uppercase">
+                  Gallery Product UI
+                </p>
+                <p className="mt-2.5 font-display text-lg tracking-[-0.01em] text-[var(--cs-ink)]">
+                  Bright museum white
+                </p>
+                <p className="mt-2 max-w-[36ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+                  순백의 벽, 부드러운 잉크, 절제된 액센트 — 방문객을 위한 전시
+                  경험 UI입니다.
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <span className="h-6 w-6 border border-[var(--cs-line)] bg-white" />
+                  <span className="h-6 w-6 border border-[var(--cs-line)] bg-[#f8f7f5]" />
+                  <span className="h-6 w-6 border border-[var(--cs-line)] bg-[#1c1b19]" />
+                  <span className="h-6 w-6 border border-[var(--cs-line)] bg-[#8a7a5c]" />
+                </div>
+              </div>
               <div className="border border-[var(--cs-line)] bg-[var(--cs-surface)] p-3">
-                <div className="aspect-[4/3] bg-[var(--cs-bg-elevated)]">
-                  <div className="flex h-full items-center justify-center border border-[var(--cs-line)] m-[8%] bg-[var(--cs-bg)]">
+                <div className="aspect-[4/3] bg-[var(--cs-bg)]">
+                  <div className="m-[8%] flex h-full items-center justify-center border border-[var(--cs-line)] bg-[var(--cs-section)]">
                     <span className="font-sans text-[9px] tracking-[0.16em] text-[var(--cs-muted)] uppercase">
                       Frame
                     </span>
@@ -240,24 +276,24 @@ export function DesignArchitecture() {
                   Artwork Frame
                 </p>
               </div>
-              <div className="border border-[var(--cs-line)] bg-[var(--cs-ink)] p-3">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#2A2825]">
+              <div className="border border-[var(--cs-line)] bg-[var(--cs-surface)] p-3">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[var(--cs-bg)]">
                   <div
                     aria-hidden
                     className="absolute inset-0"
                     style={{
                       background:
-                        "radial-gradient(ellipse 55% 50% at 60% 40%, rgba(255,248,230,0.35) 0%, transparent 70%)",
+                        "radial-gradient(ellipse 55% 50% at 60% 40%, color-mix(in srgb, #8a7a5c 40%, transparent) 0%, transparent 70%)",
                     }}
                   />
-                  <div className="absolute inset-[18%] border border-white/20" />
+                  <div className="absolute inset-[18%] border border-[var(--cs-line-strong)]" />
                 </div>
-                <p className="mt-2 font-sans text-[10px] tracking-[0.14em] text-white/55 uppercase">
+                <p className="mt-2 font-sans text-[10px] tracking-[0.14em] text-[var(--cs-muted)] uppercase">
                   Spotlight
                 </p>
               </div>
               <div className="col-span-2 flex items-center gap-3 border border-[var(--cs-line)] bg-[var(--cs-surface)] px-4 py-3">
-                <span className="inline-flex h-6 items-center border border-[var(--cs-line-strong)] px-2 font-sans text-[9px] tracking-[0.16em] text-[var(--cs-muted)] uppercase">
+                <span className="inline-flex h-6 items-center border border-[var(--cs-accent)]/45 px-2 font-sans text-[9px] tracking-[0.16em] text-[var(--cs-accent)] uppercase">
                   Badge
                 </span>
                 <span className="font-display text-sm tracking-wide text-[var(--cs-ink)]">
@@ -289,57 +325,99 @@ export function DesignArchitecture() {
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
             Engineering Challenge
           </p>
-          <p className="mt-3 max-w-[52ch] font-sans text-[14px] leading-relaxed text-[var(--cs-muted)]">
-            Scroll lag from high-resolution artwork and animation overlays —
-            resolved through virtualization, Canvas rendering, and{" "}
+          <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            고해상도 작품과 애니메이션 오버레이로 인한 스크롤 지연을
+            가상화, Canvas 렌더링,{" "}
             <code className="font-sans text-[13px] text-[var(--cs-ink)]">
               will-change
             </code>{" "}
-            management to hold 60fps.
+            관리로 해결해 60fps를 유지했습니다.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 md:gap-4">
+          {/* Column headers — desktop */}
+          <div className="mt-8 hidden grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] gap-x-4 md:grid lg:gap-x-5">
+            <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
+              Problem
+            </p>
+            <span aria-hidden />
+            <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-accent)] uppercase">
+              Solution
+            </p>
+          </div>
+
+          <div className="mt-3 flex flex-col gap-4 md:mt-4 md:gap-4">
             {challenges.map((item, i) => (
               <motion.div
                 key={item.problem}
-                className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-3 md:gap-5"
+                className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] md:gap-x-4 lg:gap-x-5"
                 variants={fadeUp}
                 initial={reduceMotion ? false : "hidden"}
                 whileInView="show"
                 viewport={{ once: true }}
                 custom={5 + i}
               >
-                <div className="border border-[var(--cs-line)] bg-[var(--cs-surface)] px-4 py-4 md:px-6 md:py-5">
-                  <p className="font-sans text-[9px] tracking-[0.2em] text-[var(--cs-muted)] uppercase">
-                    Problem
-                  </p>
-                  <p className="mt-2 font-display text-[1.1rem] tracking-[-0.01em] md:text-[1.25rem]">
-                    {item.problem}
-                  </p>
+                {/* Problem */}
+                <div className="flex gap-4 border border-[var(--cs-line)] bg-[var(--cs-surface)] px-5 py-5 md:px-6 md:py-6">
+                  <span
+                    aria-hidden
+                    className="font-sans text-[11px] tracking-[0.16em] text-[var(--cs-muted)] tabular-nums"
+                  >
+                    0{i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-sans text-[9px] tracking-[0.2em] text-[var(--cs-muted)] uppercase md:hidden">
+                      Problem
+                    </p>
+                    <p className="font-display text-[1.15rem] tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.25rem]">
+                      {item.problem}
+                    </p>
+                    <p className="mt-2 max-w-[36ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+                      {item.problemDetail}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center self-center font-sans text-sm tracking-[0.08em] text-[var(--cs-muted)]">
-                  →
+
+                {/* Arrow */}
+                <div className="flex items-center justify-center">
+                  <span
+                    aria-hidden
+                    className="font-sans text-sm text-[var(--cs-accent)]"
+                  >
+                    <span className="md:hidden">↓</span>
+                    <span className="hidden md:inline">→</span>
+                  </span>
                 </div>
-                <div className="border border-[var(--cs-ink)] bg-[var(--cs-ink)] px-4 py-4 text-[var(--cs-bg)] md:px-6 md:py-5">
-                  <p className="font-sans text-[9px] tracking-[0.2em] text-[var(--cs-bg)]/50 uppercase">
-                    Solution
-                  </p>
-                  <p className="mt-2 font-display text-[1.1rem] tracking-[-0.01em] md:text-[1.25rem]">
-                    {item.solution}
-                  </p>
+
+                {/* Solution */}
+                <div className="flex gap-4 border border-[var(--cs-accent)]/35 bg-[color-mix(in_srgb,var(--cs-accent)_12%,var(--cs-surface))] px-5 py-5 md:px-6 md:py-6">
+                  <span
+                    aria-hidden
+                    className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[var(--cs-accent)]"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-sans text-[9px] tracking-[0.2em] text-[var(--cs-accent)] uppercase md:hidden">
+                      Solution
+                    </p>
+                    <p className="font-display text-[1.15rem] tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.25rem]">
+                      {item.solution}
+                    </p>
+                    <p className="mt-2 max-w-[36ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+                      {item.solutionDetail}
+                    </p>
+                  </div>
                 </div>
               </motion.div>
             ))}
           </div>
 
-          <div className="mt-8 max-w-[60ch] border-l border-[var(--cs-line-strong)] pl-5">
+          <div className="mt-8 max-w-[60ch] border-l border-[var(--cs-accent)] pl-5">
             <p className="font-sans text-[10px] tracking-[0.22em] text-[var(--cs-muted)] uppercase">
               Design Token Theming
             </p>
-            <p className="mt-2 font-sans text-[13px] leading-relaxed text-[var(--cs-muted)]">
-              A dynamic token schema updates color, type, and motion globally
-              per exhibition theme — traditional art to contemporary media —
-              without rewriting page views.
+            <p className="mt-2 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+              전시 테마(전통 미술부터 현대 미디어까지)에 맞춰 컬러·타이포·모션을
+              전역으로 바꾸는 동적 토큰 스키마로, 페이지 뷰를 다시 쓰지 않고
+              테마를 전환합니다.
             </p>
           </div>
         </motion.div>
