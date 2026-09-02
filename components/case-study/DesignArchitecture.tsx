@@ -35,21 +35,26 @@ const hierarchy = [
 const challenges = [
   {
     problem: "Large Images",
-    problemDetail: "고해상도 작품이 DOM·메모리를 과하게 점유해 스크롤이 무거워짐",
+    problemDetail:
+      "고해상도 작품이 DOM과 메모리를 과도하게 점유해 스크롤 성능 저하",
     solution: "Virtualization",
-    solutionDetail: "뷰포트에 보이는 작품만 로드해 렌더 부담을 줄임",
+    solutionDetail:
+      "뷰포트 중심으로 작품 렌더링을 관리해 불필요한 DOM 및 렌더링 부담 감소",
   },
   {
     problem: "Animation",
-    problemDetail: "오버레이 모션이 메인 스레드를 점유해 프레임이 떨어짐",
-    solution: "Canvas",
-    solutionDetail: "GPU 친화 Canvas로 그려 인터랙션과 렌더를 분리",
+    problemDetail:
+      "오버레이 애니메이션으로 DOM 업데이트와 메인 스레드 작업 증가",
+    solution: "Canvas Rendering",
+    solutionDetail:
+      "반복 그래픽을 Canvas에서 렌더링해 DOM 업데이트 최소화",
   },
   {
-    problem: "Scroll Lag",
-    problemDetail: "레이아웃 thrashing으로 스크롤이 끊기고 버벅임",
-    solution: "will-change",
-    solutionDetail: "합성 레이어를 미리 잡아 60fps 스크롤을 유지",
+    problem: "Scroll Performance",
+    problemDetail: "스크롤 중 transform 애니메이션으로 합성 비용 증가",
+    solution: "Layer Optimization",
+    solutionDetail:
+      "필요한 요소에 will-change: transform을 선택적으로 적용해 합성 최적화",
   },
 ] as const;
 
@@ -326,12 +331,9 @@ export function DesignArchitecture() {
             Engineering Challenge
           </p>
           <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
-            고해상도 작품과 애니메이션 오버레이로 인한 스크롤 지연을
-            가상화, Canvas 렌더링,{" "}
-            <code className="font-sans text-[13px] text-[var(--cs-ink)]">
-              will-change
-            </code>{" "}
-            관리로 해결해 60fps를 유지했습니다.
+            고해상도 작품과 인터랙티브 애니메이션으로 인해 발생하는 렌더링
+            부담을 줄이기 위해 이미지 로딩, 그래픽 렌더링, 스크롤 합성 구조를
+            최적화했습니다.
           </p>
 
           {/* Column headers — desktop */}
@@ -415,9 +417,11 @@ export function DesignArchitecture() {
               Design Token Theming
             </p>
             <p className="mt-2 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
-              전시 테마(전통 미술부터 현대 미디어까지)에 맞춰 컬러·타이포·모션을
-              전역으로 바꾸는 동적 토큰 스키마로, 페이지 뷰를 다시 쓰지 않고
-              테마를 전환합니다.
+              전시 컨셉에 따라 컬러, 타이포그래피, 모션을 전역적으로 변경할 수
+              있도록 Design Token 기반의 테마 시스템을 구축했습니다.
+              전통 미술부터 현대 미디어까지 다양한 전시 스타일을 하나의
+              컴포넌트 구조에서 대응할 수 있으며, 페이지 구조를 재작성하지
+              않고 토큰 교체만으로 테마를 전환할 수 있도록 설계했습니다.
             </p>
           </div>
         </motion.div>

@@ -16,10 +16,10 @@ const fadeUp = {
 
 const flatGridImages = [
   { src: "/violet-v2.png", alt: "Violet Impasto" },
-  { src: "/verdant.png", alt: "Verdant Interval" },
+  { src: "/ember main.png", alt: "Ember Field" },
   { src: "/large-abstract.png", alt: "Large abstract" },
   { src: "/silver-v2.png", alt: "Silver Aperture" },
-  { src: "/green.png", alt: "Green field" },
+  { src: "/verdant.png", alt: "Verdant Interval" },
   { src: "/bronze-gallery-v4.png", alt: "Bronze Ascent" },
 ] as const;
 

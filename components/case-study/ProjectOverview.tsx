@@ -43,7 +43,9 @@ const meta = [
     label: "Duration",
     body: (
       <p className="font-sans text-[15px] leading-relaxed tracking-[0.04em] text-[var(--cs-ink)]">
-        2026.01 – 2026.08
+        2026.08
+        <br />
+        3 week
       </p>
     ),
   },

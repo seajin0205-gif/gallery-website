@@ -12,7 +12,7 @@ type VirtualWallSceneProps = {
  * Placed directly under the exhibition catalog — no CSS overlay.
  */
 export function VirtualWallScene({ work }: VirtualWallSceneProps) {
-  const src = `/virtual-wall/${work.slug}.png?v=7`;
+  const src = `/virtual-wall/${work.slug}.png?v=32`;
 
   const isSculpture = work.kind === "sculpture";
 

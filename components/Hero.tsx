@@ -6,12 +6,79 @@ import { brand } from "@/lib/brand";
 import { getFeaturedArtwork } from "@/data/artworks";
 import { CtaLink } from "@/components/CtaLink";
 
+const LOAD_FROM = 80;
+const LOAD_TO = 100;
+const LOAD_MS = 1700;
+const HOLD_MS = 320;
+const FADE_MS = 1800;
+
+const RING_R = 20;
+const RING_C = 2 * Math.PI * RING_R;
+
+function IntroGauge({ progress }: { progress: number }) {
+  const value = Math.min(Math.max(progress, 0), 100);
+  const offset = RING_C * (1 - value / 100);
+
+  return (
+    <div className="relative size-[3.25rem] md:size-[3.75rem]" aria-hidden>
+      <svg
+        viewBox="0 0 56 56"
+        className="absolute inset-0 size-full -rotate-90"
+      >
+        {/* Soft outer halo track */}
+        <circle
+          cx="28"
+          cy="28"
+          r={RING_R + 3}
+          fill="none"
+          stroke="rgba(255,255,255,0.06)"
+          strokeWidth="0.75"
+          strokeDasharray="2 3.2"
+        />
+        {/* Main track */}
+        <circle
+          cx="28"
+          cy="28"
+          r={RING_R}
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth="1.25"
+        />
+        {/* Progress */}
+        <circle
+          cx="28"
+          cy="28"
+          r={RING_R}
+          fill="none"
+          stroke="rgba(255,255,255,0.95)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeDasharray={RING_C}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 80ms linear" }}
+        />
+      </svg>
+
+      <div className="absolute inset-0 grid place-items-center">
+        <p className="flex items-baseline justify-center font-display text-[0.7rem] leading-none tabular-nums tracking-[0.04em] text-white md:text-[0.8rem]">
+          <span>{Math.round(value)}</span>
+          <span className="ml-[0.12em] text-[0.52em] tracking-[0.1em] text-white/50">
+            %
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
   const featured = getFeaturedArtwork();
   const overlayRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
   const [veilGone, setVeilGone] = useState(false);
+  const [veilFading, setVeilFading] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(LOAD_FROM);
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -22,13 +89,49 @@ export function Hero() {
 
     if (prefersReduced) {
       setVeilGone(true);
+      setLoadProgress(LOAD_TO);
       return;
     }
 
-    // Remove veil node after CSS intro finishes (2s hold + 2.4s fade)
-    const doneTimer = window.setTimeout(() => setVeilGone(true), 4600);
-    return () => window.clearTimeout(doneTimer);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const startedAt = performance.now();
+    let raf = 0;
+    let holdTimer = 0;
+    let doneTimer = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min((now - startedAt) / LOAD_MS, 1);
+      const eased = 1 - (1 - t) ** 3;
+      setLoadProgress(LOAD_FROM + (LOAD_TO - LOAD_FROM) * eased);
+
+      if (t < 1) {
+        raf = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      setLoadProgress(LOAD_TO);
+      holdTimer = window.setTimeout(() => {
+        setVeilFading(true);
+        doneTimer = window.setTimeout(() => setVeilGone(true), FADE_MS);
+      }, HOLD_MS);
+    };
+
+    raf = window.requestAnimationFrame(tick);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(doneTimer);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!veilGone) return;
+    document.body.style.overflow = "";
+  }, [veilGone]);
 
   useEffect(() => {
     const update = () => {
@@ -67,6 +170,19 @@ export function Hero() {
 
   return (
     <section className="relative h-[165vh]">
+      {!veilGone && !reduceMotion ? (
+        <div
+          className={`hero-intro-veil fixed inset-0 z-[60] flex flex-col items-center justify-center px-6 ${
+            veilFading ? "hero-intro-veil-out" : ""
+          }`}
+          role="status"
+          aria-live="polite"
+          aria-label={`Loading ${Math.round(loadProgress)} percent`}
+        >
+          <IntroGauge progress={loadProgress} />
+        </div>
+      ) : null}
+
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#12110f]">
         {/* Full-bleed painting */}
         <div
@@ -91,14 +207,6 @@ export function Hero() {
           style={{ opacity: 0.38 }}
           aria-hidden
         />
-
-        {/* CSS-driven intro: 2s dark, then soft fade to light (no hard edge) */}
-        {!veilGone && !reduceMotion ? (
-          <div
-            className="hero-intro-veil pointer-events-none absolute inset-0 z-[5]"
-            aria-hidden
-          />
-        ) : null}
 
         <div
           className={`relative z-10 flex h-full flex-col justify-end px-6 pb-16 pt-28 md:px-10 md:pb-20 ${

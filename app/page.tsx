@@ -13,11 +13,12 @@ export default function Home() {
         <div className="mx-auto grid w-full max-w-[1280px] items-center gap-10 md:grid-cols-2 md:gap-28 lg:gap-36">
           <div className="relative w-full">
             <Image
-              src="/aura-gallery-exterior.png"
-              alt="AURA gallery exterior — white concrete, limestone, and glass facade at golden hour"
-              width={1536}
-              height={1024}
+              src="/aura-gallery-exterior-v2026.png"
+              alt="AURA gallery exterior — limestone facade with glass entry and reflecting pool"
+              width={1024}
+              height={682}
               sizes="(max-width: 768px) 100vw, 50vw"
+              quality={95}
               className="h-auto w-full object-cover"
               style={{
                 boxShadow:

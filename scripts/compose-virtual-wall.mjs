@@ -13,7 +13,7 @@ console.log("scene", SW, SH);
 const works = [
   { slug: "ember-field", image: "public/main.png", iw: 1059, ih: 673 },
   { slug: "gold-arc", image: "public/large-abstract.png", iw: 928, ih: 1151 },
-  { slug: "verdant-interval", image: "public/green.png", iw: 1214, ih: 880 },
+  { slug: "verdant-interval", image: "public/verdant.png", iw: 1264, ih: 843 },
   { slug: "silver-aperture", image: "public/silver-sculpture.png", iw: 864, ih: 1222 },
   { slug: "violet-impasto", image: "public/purple-yellow-texture.png", iw: 1244, ih: 864 },
   { slug: "bronze-ascent", image: "public/sculpture.png", iw: 1024, ih: 1536 },

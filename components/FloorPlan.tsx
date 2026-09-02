@@ -3,6 +3,8 @@ import { PLACEMENTS, ROOM } from "@/components/virtual-hall/types";
 
 type FloorPlanProps = {
   currentSlug?: string;
+  /** `case-study` matches the dark portfolio surface instead of a white sheet */
+  variant?: "sheet" | "case-study";
 };
 
 /** SVG units: 1m = 20 units. Room 12 × 18 → 240 × 360 */
@@ -42,9 +44,91 @@ const WORK_COLORS: Record<string, string> = {
   "bronze-ascent": "#d4895a",
 };
 
-export function FloorPlan({ currentSlug }: FloorPlanProps) {
+const THEMES = {
+  sheet: {
+    figureShadow:
+      "shadow-[0_1px_0_rgba(28,27,25,0.03),0_16px_36px_-28px_rgba(28,27,25,0.28)]",
+    panel: "border border-ink/10 bg-white",
+    header: "border-b border-ink/8 bg-white",
+    footer: "border-t border-ink/8 bg-white text-muted",
+    footerCell: "border-r border-ink/8",
+    title: "text-ink",
+    muted: "text-muted",
+    caption: "text-muted",
+    accent: "text-accent",
+    accentDot: "bg-accent/80 ring-accent/20",
+    svgText: "text-ink",
+    sheet: "#ffffff",
+    wallTop: "#ececea",
+    wallBot: "#e2e2de",
+    floorTop: "#ffffff",
+    floorBot: "#f6f6f4",
+    wallStroke: "#3d3c39",
+    grid: "#1c1b19",
+    gridOpacity: 0.05,
+    doorFill: "#ffffff",
+    windowFill: "#ffffff",
+    windowGlass: "#cfe3ee",
+    compassFill: "#ffffff",
+    compassStroke: "#d4d3cf",
+    compassMark: "#3d3c39",
+    labelMuted: "#6b6862",
+    labelWindow: "#6a8494",
+    dim: "#6b6862",
+    path: "#8a9aa8",
+    wash0: "#9ec5d8",
+    wash1: "#b8d4e4",
+    wash2: "#d8e8f0",
+    mullion: "#6a8494",
+    doorArc: "#9ec5d8",
+  },
+  "case-study": {
+    figureShadow: "",
+    panel: "border border-[var(--cs-line)] bg-[var(--cs-surface)]",
+    header: "border-b border-[var(--cs-line)] bg-[var(--cs-surface)]",
+    footer:
+      "border-t border-[var(--cs-line)] bg-[var(--cs-bg-elevated)] text-[var(--cs-muted)]",
+    footerCell: "border-r border-[var(--cs-line)]",
+    title: "text-[var(--cs-ink)]",
+    muted: "text-[var(--cs-muted)]",
+    caption: "text-[var(--cs-muted)]",
+    accent: "text-[var(--cs-accent)]",
+    accentDot: "bg-[var(--cs-accent)]/80 ring-[var(--cs-accent)]/20",
+    svgText: "text-[var(--cs-ink)]",
+    sheet: "#1b1b1b",
+    wallTop: "#2e2e2e",
+    wallBot: "#262626",
+    floorTop: "#242424",
+    floorBot: "#1f1f1f",
+    wallStroke: "#5c5c5c",
+    grid: "#f5f5f5",
+    gridOpacity: 0.06,
+    doorFill: "#1b1b1b",
+    windowFill: "#1b1b1b",
+    windowGlass: "#3d4f5c",
+    compassFill: "#242424",
+    compassStroke: "#3a3a3a",
+    compassMark: "#d4d4d4",
+    labelMuted: "#8f8f8f",
+    labelWindow: "#8fa3b0",
+    dim: "#8f8f8f",
+    path: "#9aa8b4",
+    wash0: "#5a7a8c",
+    wash1: "#4a6575",
+    wash2: "#2a3a44",
+    mullion: "#7a92a0",
+    doorArc: "#5a7a8c",
+  },
+} as const;
+
+export function FloorPlan({
+  currentSlug,
+  variant = "sheet",
+}: FloorPlanProps) {
   const titleBySlug = new Map(artworks.map((a) => [a.slug, a.title]));
   const kindBySlug = new Map(artworks.map((a) => [a.slug, a.kind]));
+  const t = THEMES[variant];
+  const uid = variant === "case-study" ? "cs" : "sheet";
 
   const rx = PAD;
   const ry = PAD;
@@ -52,19 +136,31 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
   const windowX = rx + W / 2;
 
   return (
-    <figure className="w-full max-w-xl lg:ml-auto">
-      <div className="relative overflow-hidden border border-ink/10 bg-white shadow-[0_1px_0_rgba(28,27,25,0.03),0_16px_36px_-28px_rgba(28,27,25,0.28)]">
+    <figure
+      className={`w-full max-w-xl ${
+        variant === "case-study" ? "mx-auto" : "lg:ml-auto"
+      }`}
+    >
+      <div className={`relative overflow-hidden ${t.panel} ${t.figureShadow}`}>
         {/* Sheet header */}
-        <div className="flex items-end justify-between gap-4 border-b border-ink/8 bg-white px-5 py-3.5 md:px-6">
+        <div
+          className={`flex items-end justify-between gap-4 px-5 py-3.5 md:px-6 ${t.header}`}
+        >
           <div>
-            <p className="text-[10px] tracking-[0.22em] uppercase text-muted">
+            <p
+              className={`text-[10px] tracking-[0.22em] uppercase ${t.muted}`}
+            >
               AURA · Spatial plan
             </p>
-            <p className="mt-1 font-display text-lg tracking-wide text-ink md:text-xl">
+            <p
+              className={`mt-1 font-display text-lg tracking-wide md:text-xl ${t.title}`}
+            >
               Hall 12 × 18 m
             </p>
           </div>
-          <div className="text-right text-[10px] leading-relaxed tracking-[0.14em] uppercase text-muted">
+          <div
+            className={`text-right text-[10px] leading-relaxed tracking-[0.14em] uppercase ${t.muted}`}
+          >
             <p>Scale 1 : 50</p>
             <p className="mt-0.5">Drawing FP-01</p>
           </div>
@@ -72,13 +168,13 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
 
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_D}`}
-          className="h-auto w-full text-ink"
+          className={`h-auto w-full ${t.svgText}`}
           role="img"
           aria-label="AURA gallery floor plan — six works in a rectangular hall"
         >
           <defs>
             <pattern
-              id="floor-grid"
+              id={`floor-grid-${uid}`}
               width={SCALE}
               height={SCALE}
               patternUnits="userSpaceOnUse"
@@ -86,26 +182,44 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
               <path
                 d={`M ${SCALE} 0 L 0 0 0 ${SCALE}`}
                 fill="none"
-                stroke="#1c1b19"
+                stroke={t.grid}
                 strokeWidth={0.35}
-                opacity={0.05}
+                opacity={t.gridOpacity}
               />
             </pattern>
-            <linearGradient id="window-wash" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#9ec5d8" stopOpacity={0.28} />
-              <stop offset="50%" stopColor="#b8d4e4" stopOpacity={0.1} />
-              <stop offset="100%" stopColor="#d8e8f0" stopOpacity={0} />
+            <linearGradient
+              id={`window-wash-${uid}`}
+              x1="0"
+              y1="1"
+              x2="0"
+              y2="0"
+            >
+              <stop offset="0%" stopColor={t.wash0} stopOpacity={0.28} />
+              <stop offset="50%" stopColor={t.wash1} stopOpacity={0.1} />
+              <stop offset="100%" stopColor={t.wash2} stopOpacity={0} />
             </linearGradient>
-            <linearGradient id="floor-tone" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#f6f6f4" />
+            <linearGradient
+              id={`floor-tone-${uid}`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0%" stopColor={t.floorTop} />
+              <stop offset="100%" stopColor={t.floorBot} />
             </linearGradient>
-            <linearGradient id="wall-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ececea" />
-              <stop offset="100%" stopColor="#e2e2de" />
+            <linearGradient
+              id={`wall-fill-${uid}`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0%" stopColor={t.wallTop} />
+              <stop offset="100%" stopColor={t.wallBot} />
             </linearGradient>
             <marker
-              id="dim-cap"
+              id={`dim-cap-${uid}`}
               markerWidth="4"
               markerHeight="8"
               refX="2"
@@ -117,7 +231,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
                 y1="0"
                 x2="2"
                 y2="8"
-                stroke="#6b6862"
+                stroke={t.dim}
                 strokeWidth="0.8"
                 opacity="0.5"
               />
@@ -125,7 +239,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
           </defs>
 
           {/* Sheet wash */}
-          <rect x={0} y={0} width={VIEW_W} height={VIEW_D} fill="#ffffff" />
+          <rect x={0} y={0} width={VIEW_W} height={VIEW_D} fill={t.sheet} />
 
           {/* Outer wall thickness */}
           <rect
@@ -133,8 +247,8 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y={ry - WALL}
             width={W + WALL * 2}
             height={D + WALL * 2}
-            fill="url(#wall-fill)"
-            stroke="#3d3c39"
+            fill={`url(#wall-fill-${uid})`}
+            stroke={t.wallStroke}
             strokeWidth={1.15}
             opacity={0.95}
           />
@@ -145,8 +259,8 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y={ry}
             width={W}
             height={D}
-            fill="url(#floor-tone)"
-            stroke="#3d3c39"
+            fill={`url(#floor-tone-${uid})`}
+            stroke={t.wallStroke}
             strokeWidth={1.3}
           />
           <rect
@@ -154,7 +268,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y={ry}
             width={W}
             height={D}
-            fill="url(#floor-grid)"
+            fill={`url(#floor-grid-${uid})`}
           />
 
           {/* Soft daylight from south window */}
@@ -163,7 +277,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y={ry + D * 0.52}
             width={W - 16}
             height={D * 0.48 - 4}
-            fill="url(#window-wash)"
+            fill={`url(#window-wash-${uid})`}
           />
 
           {/* Entry door opening + swing */}
@@ -172,13 +286,13 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y={ry - WALL - 0.5}
             width={28}
             height={WALL + 1}
-            fill="#ffffff"
+            fill={t.doorFill}
           />
           <path
             d={`M ${doorX - 14} ${ry} A 28 28 0 0 1 ${doorX + 14} ${ry}`}
-            fill="#9ec5d8"
+            fill={t.doorArc}
             fillOpacity={0.1}
-            stroke="#6b6862"
+            stroke={t.labelMuted}
             strokeWidth={0.8}
             strokeDasharray="2.5 2.5"
             opacity={0.7}
@@ -188,7 +302,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y1={ry}
             x2={doorX - 14}
             y2={ry + 26}
-            stroke="#3d3c39"
+            stroke={t.wallStroke}
             strokeWidth={1.1}
             opacity={0.65}
           />
@@ -199,17 +313,17 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             y={ry + D - 1}
             width={72}
             height={WALL + 2}
-            fill="#ffffff"
+            fill={t.windowFill}
           />
           <rect
             x={windowX - 36}
             y={ry + D}
             width={72}
             height={WALL}
-            fill="#cfe3ee"
+            fill={t.windowGlass}
             fillOpacity={0.9}
           />
-          <g stroke="#6a8494" strokeWidth={0.85} opacity={0.7}>
+          <g stroke={t.mullion} strokeWidth={0.85} opacity={0.7}>
             <line
               x1={windowX - 36}
               y1={ry + D + WALL / 2}
@@ -235,7 +349,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             x={doorX}
             y={ry - WALL - 12}
             textAnchor="middle"
-            fill="#6b6862"
+            fill={t.labelMuted}
             style={{ fontSize: 9, letterSpacing: "0.18em", opacity: 0.85 }}
           >
             ENTRY
@@ -244,7 +358,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
             x={windowX}
             y={ry + D + WALL + 16}
             textAnchor="middle"
-            fill="#6a8494"
+            fill={t.labelWindow}
             style={{ fontSize: 9, letterSpacing: "0.16em", opacity: 0.85 }}
           >
             WINDOW
@@ -256,8 +370,8 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
               cx={0}
               cy={0}
               r={14}
-              fill="#ffffff"
-              stroke="#d4d3cf"
+              fill={t.compassFill}
+              stroke={t.compassStroke}
               strokeWidth={0.9}
             />
             <line
@@ -265,15 +379,15 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
               y1={8}
               x2={0}
               y2={-6}
-              stroke="#3d3c39"
+              stroke={t.compassMark}
               strokeWidth={1.1}
             />
-            <path d="M 0 -11 L 3.5 -3 L 0 -5 L -3.5 -3 Z" fill="#3d3c39" />
+            <path d="M 0 -11 L 3.5 -3 L 0 -5 L -3.5 -3 Z" fill={t.compassMark} />
             <text
               x={0}
               y={18}
               textAnchor="middle"
-              fill="#6b6862"
+              fill={t.labelMuted}
               style={{ fontSize: 8, letterSpacing: "0.14em" }}
             >
               N
@@ -281,15 +395,15 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
           </g>
 
           {/* Dimension lines */}
-          <g opacity={0.65} stroke="#6b6862" fill="#6b6862">
+          <g opacity={0.65} stroke={t.dim} fill={t.dim}>
             <line
               x1={rx}
               y1={ry + D + WALL + 28}
               x2={rx + W}
               y2={ry + D + WALL + 28}
               strokeWidth={0.7}
-              markerStart="url(#dim-cap)"
-              markerEnd="url(#dim-cap)"
+              markerStart={`url(#dim-cap-${uid})`}
+              markerEnd={`url(#dim-cap-${uid})`}
             />
             <text
               x={rx + W / 2}
@@ -305,8 +419,8 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
               x2={rx - WALL - 16}
               y2={ry + D}
               strokeWidth={0.7}
-              markerStart="url(#dim-cap)"
-              markerEnd="url(#dim-cap)"
+              markerStart={`url(#dim-cap-${uid})`}
+              markerEnd={`url(#dim-cap-${uid})`}
             />
             <text
               x={rx - WALL - 26}
@@ -328,7 +442,7 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
                 S ${rx + W * 0.56} ${ry + D * 0.72},
                   ${doorX} ${ry + D - 48}`}
             fill="none"
-            stroke="#8a9aa8"
+            stroke={t.path}
             strokeWidth={1.3}
             strokeDasharray="4 5"
             opacity={0.55}
@@ -345,7 +459,12 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
 
             if (isSculpture) {
               return (
-                <g key={p.slug}>
+                <g
+                  key={p.slug}
+                  data-plan-anchor={
+                    p.slug === "silver-aperture" ? "nav" : undefined
+                  }
+                >
                   {current ? (
                     <circle
                       cx={px}
@@ -409,16 +528,6 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
 
             return (
               <g key={p.slug}>
-                {current ? (
-                  <ellipse
-                    cx={mx + markW / 2}
-                    cy={py}
-                    rx={30}
-                    ry={17}
-                    fill={color}
-                    fillOpacity={0.14}
-                  />
-                ) : null}
                 <rect
                   x={mx - 1.5}
                   y={my - 1.5}
@@ -454,32 +563,91 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
               </g>
             );
           })}
+
+          {/* Visitor stand point — diagonally below the current wall work */}
+          {(() => {
+            if (!currentSlug) return null;
+            const placement = PLACEMENTS.find((p) => p.slug === currentSlug);
+            if (!placement) return null;
+            const isSculpture =
+              kindBySlug.get(currentSlug) === "sculpture";
+            const onLeft = placement.position[0] < 0;
+            let vx = placement.position[0];
+            let vz = placement.position[2];
+            if (isSculpture) {
+              vz += 0.9;
+            } else {
+              // Stand in front of the canvas, toward hall center.
+              // For right-wall works (e.g. violet 02), sit above sculpture 04 label.
+              if (onLeft) {
+                vx += 1.45;
+                vz += 1.7;
+              } else {
+                // Silver (04) is at ~[1.85, 0.15]; place clearly above its number
+                vx = 1.85;
+                vz = -2.45;
+              }
+            }
+            const { px, py } = toPlan(vx, vz);
+            const here =
+              variant === "case-study" ? "#c8a97e" : "#8a7a5c";
+            return (
+              <g key="visitor-here" data-plan-anchor="here">
+                <circle
+                  cx={px}
+                  cy={py}
+                  r={11}
+                  fill={here}
+                  fillOpacity={0.16}
+                />
+                <circle
+                  cx={px}
+                  cy={py}
+                  r={4.8}
+                  fill={here}
+                  stroke={variant === "case-study" ? "#1b1b1b" : "#ffffff"}
+                  strokeWidth={1.4}
+                />
+                <title>You are here</title>
+              </g>
+            );
+          })()}
         </svg>
 
         {/* Title block footer */}
-        <div className="grid grid-cols-3 border-t border-ink/8 bg-white text-[10px] tracking-[0.12em] uppercase text-muted">
-          <div className="border-r border-ink/8 px-4 py-3 md:px-5">
+        <div
+          className={`grid grid-cols-3 text-[10px] tracking-[0.12em] uppercase ${t.footer}`}
+        >
+          <div className={`px-4 py-3 md:px-5 ${t.footerCell}`}>
             <p className="opacity-70">Works</p>
-            <p className="mt-1 font-display text-sm tracking-wide text-ink normal-case">
+            <p
+              className={`mt-1 font-display text-sm tracking-wide normal-case ${t.title}`}
+            >
               06 pieces
             </p>
           </div>
-          <div className="border-r border-ink/8 px-4 py-3 md:px-5">
+          <div className={`px-4 py-3 md:px-5 ${t.footerCell}`}>
             <p className="opacity-70">Light</p>
-            <p className="mt-1 font-display text-sm tracking-wide text-ink normal-case">
+            <p
+              className={`mt-1 font-display text-sm tracking-wide normal-case ${t.title}`}
+            >
               South wash
             </p>
           </div>
           <div className="px-4 py-3 md:px-5">
             <p className="opacity-70">Pace</p>
-            <p className="mt-1 font-display text-sm tracking-wide text-ink normal-case">
+            <p
+              className={`mt-1 font-display text-sm tracking-wide normal-case ${t.title}`}
+            >
               Walking
             </p>
           </div>
         </div>
       </div>
 
-      <figcaption className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[11px] tracking-[0.12em] uppercase text-muted">
+      <figcaption
+        className={`mt-4 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[11px] tracking-[0.12em] uppercase ${t.caption}`}
+      >
         <span className="inline-flex items-center gap-2.5">
           <span className="inline-flex gap-0.5" aria-hidden>
             <span className="inline-block h-1.5 w-2 bg-[#e85d4a]" />
@@ -503,9 +671,9 @@ export function FloorPlan({ currentSlug }: FloorPlanProps) {
           Circulation
         </span>
         {currentSlug ? (
-          <span className="inline-flex items-center gap-2 text-accent">
+          <span className={`inline-flex items-center gap-2 ${t.accent}`}>
             <span
-              className="inline-block h-2.5 w-2.5 rounded-full bg-accent/80 ring-4 ring-accent/20"
+              className={`inline-block h-2.5 w-2.5 rounded-full ring-4 ${t.accentDot}`}
               aria-hidden
             />
             You are here

@@ -15,31 +15,73 @@ const fadeUp = {
 };
 
 const moodboard = [
-  { src: "/aura-gallery-exterior.png", alt: "Gallery exterior" },
-  { src: "/violet-gallery-v1.png", alt: "White cube wall" },
-  { src: "/silver-gallery-v3.png", alt: "Sculpture in hall" },
-  { src: "/bronze-gallery-v3.png", alt: "Museum lighting" },
-  { src: "/verdant.png", alt: "Abstract field" },
-  { src: "/large-abstract.png", alt: "Large canvas" },
-  { src: "/violet-v2.png", alt: "Impasto texture" },
-  { src: "/virtual-hall-3d.png", alt: "Virtual hall reference" },
+  {
+    src: "/ember main.png",
+    alt: "Ember Field",
+    title: "Ember Field",
+    no: "01",
+    color: "#e85d4a",
+  },
+  {
+    src: "/violet-v2.png",
+    alt: "Violet Impasto",
+    title: "Violet Impasto",
+    no: "02",
+    color: "#8f75c9",
+    // Pull the purple field into frame and lift midtones so the hue reads clearly
+    objectClass: "object-[center_38%] scale-[1.18] brightness-110 contrast-110 saturate-125",
+  },
+  {
+    src: "/verdant.png",
+    alt: "Verdant Interval",
+    title: "Verdant Interval",
+    no: "03",
+    color: "#4fad8f",
+  },
+  {
+    src: "/silver-gallery-v3.png",
+    alt: "Silver Aperture",
+    title: "Silver Aperture",
+    no: "04",
+    color: "#6a96c4",
+  },
+  {
+    src: "/large-abstract.png",
+    alt: "Gold Arc",
+    title: "Gold Arc",
+    no: "05",
+    color: "#d9a83a",
+  },
+  {
+    src: "/bronze-gallery-v4.png",
+    alt: "Bronze Ascent",
+    title: "Bronze Ascent",
+    no: "06",
+    color: "#d4895a",
+  },
 ] as const;
 
 const wireframes = [
   {
     stage: "Low-Fi",
     label: "Structure",
-    detail: "블록 · 흐름 · 룸",
+    detail: "Blocks · Flow · Rooms",
+    description:
+      "작품 이미지나 스타일 없이, 화면을 블록으로 나눠 정보 구조와 관람 흐름을 먼저 정리",
   },
   {
     stage: "Mid-Fi",
     label: "Layout",
-    detail: "그리드 · 캡션 · 내비게이션",
+    detail: "Grid · Caption · Navigation",
+    description:
+      "12컬럼 그리드 위에 여백과 간격을 맞추고, 캡션·내비게이션이 앉을 자리를 배치",
   },
   {
     stage: "High-Fi",
     label: "Polish",
-    detail: "타이포 · 조명 · 모션",
+    detail: "Type · Light · Motion",
+    description:
+      "타이포그래피, 조명, 모션을 입혀 최종 갤러리 인터페이스를 구축",
   },
 ] as const;
 
@@ -53,6 +95,7 @@ function WhiteCubeSketch() {
   return (
     <svg
       viewBox="0 0 320 240"
+      preserveAspectRatio="xMidYMid slice"
       className="h-full w-full text-[var(--cs-ink)]"
       role="img"
       aria-label="Hand-drawn white cube gallery layout sketch"
@@ -158,15 +201,45 @@ function WireframePanel({
           <div className="flex h-full flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <div className="h-2.5 w-16 bg-[var(--cs-line)]" />
-              <div className="h-2 w-10 bg-[var(--cs-line)]" />
-            </div>
-            <div className="grid flex-1 grid-cols-[1.2fr_0.8fr] gap-2">
-              <div className="border border-[var(--cs-line)] bg-[var(--cs-bg-elevated)]" />
-              <div className="flex flex-col gap-2">
-                <div className="h-2 w-full bg-[var(--cs-line)]" />
-                <div className="h-2 w-4/5 bg-[var(--cs-line)]" />
-                <div className="mt-auto h-6 w-20 border border-[var(--cs-line-strong)]" />
+              <div className="flex gap-1.5">
+                <div className="h-1.5 w-6 bg-[var(--cs-line)]" />
+                <div className="h-1.5 w-6 bg-[var(--cs-line)]" />
+                <div className="h-1.5 w-6 bg-[var(--cs-line)]" />
               </div>
+            </div>
+            <div className="relative min-h-0 flex-1 overflow-hidden border border-[var(--cs-line)] bg-[var(--cs-bg-elevated)]">
+              {/* Soft 12-col guide */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 grid grid-cols-12 gap-1 px-3 opacity-[0.35]"
+              >
+                {Array.from({ length: 12 }, (_, i) => (
+                  <div
+                    key={i}
+                    className="h-full border-x border-[var(--cs-ink)]/15"
+                  />
+                ))}
+              </div>
+              <div className="relative z-[1] flex h-full gap-2 p-3 pt-5 pb-5">
+                <div className="w-[58%] self-stretch bg-[var(--cs-line)]/25" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+                  <div className="h-2 w-full bg-[var(--cs-line)]" />
+                  <div className="h-2 w-4/5 bg-[var(--cs-line)]" />
+                  <div className="h-2 w-3/5 bg-[var(--cs-line)]/70" />
+                  <div className="mt-auto h-6 w-20 border border-[var(--cs-line-strong)]" />
+                </div>
+              </div>
+
+              {/* Spec labels */}
+              <p className="pointer-events-none absolute top-1.5 left-1/2 z-[2] -translate-x-1/2 font-sans text-[8px] tracking-[0.16em] text-[var(--cs-muted)]/75 uppercase">
+                12 Columns
+              </p>
+              <p className="pointer-events-none absolute bottom-1.5 left-1/2 z-[2] -translate-x-1/2 font-sans text-[8px] tracking-[0.14em] text-[var(--cs-muted)]/70 uppercase">
+                24px Gutter
+              </p>
+              <p className="pointer-events-none absolute top-1/2 left-1 z-[2] -translate-y-1/2 [writing-mode:vertical-rl] rotate-180 font-sans text-[7px] tracking-[0.14em] text-[var(--cs-muted)]/65 uppercase">
+                80px Margin
+              </p>
             </div>
           </div>
         ) : null}
@@ -174,7 +247,7 @@ function WireframePanel({
           <div className="relative flex h-full flex-col overflow-hidden bg-[var(--cs-bg)]">
             <div className="absolute inset-0">
               <Image
-                src="/aura-gallery-exterior.png"
+                src="/aura-gallery-exterior-v2026.png"
                 alt=""
                 fill
                 sizes="280px"
@@ -261,40 +334,45 @@ export function UxEvolution() {
             다시 썼습니다.
           </p>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+          <div className="mt-8 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
             {/* Moodboard collage */}
-            <div className="lg:col-span-7">
+            <div className="flex flex-col lg:col-span-7">
               <p className="mb-3 font-sans text-[10px] tracking-[0.2em] text-[var(--cs-muted)] uppercase">
                 Moodboard
               </p>
-              <div className="grid grid-cols-4 grid-rows-2 gap-1.5 md:gap-2">
-                {moodboard.map((img, i) => (
+              <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3 md:gap-2">
+                {moodboard.map((img) => (
                   <div
-                    key={img.src}
-                    className={`relative overflow-hidden bg-[var(--cs-bg-elevated)] ${
-                      i === 0 || i === 5
-                        ? "col-span-2 aspect-[4/3]"
-                        : "aspect-square"
-                    }`}
+                    key={img.no}
+                    className="relative aspect-[4/3] overflow-hidden bg-[var(--cs-bg-elevated)]"
+                    style={{ boxShadow: `inset 0 0 0 1.5px ${img.color}` }}
                   >
                     <Image
                       src={img.src}
                       alt={img.alt}
                       fill
                       sizes="(max-width: 1024px) 40vw, 18vw"
-                      className="object-cover"
+                      className={`object-cover ${"objectClass" in img ? img.objectClass : ""}`}
                     />
+                    <div
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-1"
+                      style={{ backgroundColor: img.color }}
+                    />
+                    <span className="sr-only">
+                      {img.title} · exhibition color {img.color}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* White Cube Sketch */}
-            <div className="lg:col-span-5">
+            {/* White Cube Sketch — stretch to moodboard height */}
+            <div className="flex flex-col lg:col-span-5">
               <p className="mb-3 font-sans text-[10px] tracking-[0.2em] text-[var(--cs-muted)] uppercase">
                 White Cube Sketch
               </p>
-              <div className="aspect-[4/3] overflow-hidden border border-[var(--cs-line)]">
+              <div className="aspect-[4/3] min-h-0 flex-1 overflow-hidden border border-[var(--cs-line)] lg:aspect-auto">
                 <WhiteCubeSketch />
               </div>
             </div>
@@ -355,6 +433,9 @@ export function UxEvolution() {
                     }
                   />
                 </div>
+                <p className="mt-3 w-full font-sans text-[13px] leading-relaxed text-[var(--cs-muted)] md:text-[14px]">
+                  {wf.description}
+                </p>
               </div>
             ))}
           </div>
@@ -393,7 +474,7 @@ export function UxEvolution() {
                     className={`relative w-full overflow-hidden bg-[var(--cs-surface)] ${device.aspect}`}
                   >
                     <Image
-                      src="/aura-gallery-exterior.png"
+                      src="/aura-gallery-exterior-v2026.png"
                       alt={`Aura Gallery on ${device.name}`}
                       fill
                       sizes="(max-width: 768px) 40vw, 28vw"
@@ -408,110 +489,6 @@ export function UxEvolution() {
                 </div>
               </div>
             ))}
-          </div>
-        </motion.div>
-
-        {/* Prototype → Development */}
-        <motion.div
-          className="col-span-4 mt-16 md:col-span-8 lg:col-span-12 lg:mt-20"
-          variants={fadeUp}
-          initial={reduceMotion ? false : "hidden"}
-          whileInView="show"
-          viewport={{ once: true, amount: 0.15 }}
-          custom={5}
-        >
-          <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
-            Prototype → Development
-          </p>
-          <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
-            Figma의 애니메이션 컨셉을 실제 React / CSS 인터랙션으로 옮겼습니다.
-            프로토타입의 의도를 프로덕션 완성도로 구현했습니다.
-          </p>
-
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-6">
-            {/* Figma Prototype */}
-            <div>
-              <div className="mb-3 flex items-baseline justify-between gap-3">
-                <p className="font-display text-lg tracking-[-0.01em]">
-                  Figma Prototype
-                </p>
-                <p className="font-sans text-[10px] tracking-[0.18em] text-[var(--cs-muted)] uppercase">
-                  Animation
-                </p>
-              </div>
-              <div className="relative aspect-[16/10] overflow-hidden border border-[var(--cs-line)] bg-[var(--cs-bg-elevated)]">
-                {/* Stylized prototype frame */}
-                <div className="absolute inset-0 p-5 md:p-7">
-                  <div className="flex h-full flex-col border border-dashed border-[var(--cs-line-strong)] bg-[var(--cs-surface)]/60 p-4">
-                    <div className="flex gap-2">
-                      <div className="h-2 w-12 bg-[var(--cs-line)]" />
-                      <div className="h-2 w-8 bg-[var(--cs-line)]" />
-                    </div>
-                    <div className="mt-4 grid flex-1 grid-cols-3 gap-2">
-                      <div className="border border-[var(--cs-line)] bg-[var(--cs-bg)]" />
-                      <div className="border border-[var(--cs-line)] bg-[var(--cs-bg)]" />
-                      <div className="border border-[var(--cs-line)] bg-[var(--cs-bg)]" />
-                    </div>
-                    <div className="mt-3 flex items-center gap-2">
-                      <motion.div
-                        className="h-1 flex-1 origin-left bg-[var(--cs-bg)]/35"
-                        animate={
-                          reduceMotion
-                            ? undefined
-                            : { scaleX: [0.35, 1, 0.35] }
-                        }
-                        transition={{
-                          duration: 2.8,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
-                      />
-                      <span className="font-sans text-[9px] tracking-[0.14em] text-[var(--cs-muted)] uppercase">
-                        Proto motion
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="pointer-events-none absolute top-3 right-3 border border-[var(--cs-line-strong)] bg-[var(--cs-surface)]/90 px-2 py-1 font-sans text-[9px] tracking-[0.16em] text-[var(--cs-muted)] uppercase">
-                  Figma
-                </div>
-              </div>
-            </div>
-
-            <div className="hidden items-center justify-center md:flex">
-              <span className="font-sans text-sm tracking-[0.12em] text-[var(--cs-ink)]/40">
-                →
-              </span>
-            </div>
-
-            {/* React Website */}
-            <div>
-              <div className="mb-3 flex items-baseline justify-between gap-3">
-                <p className="font-display text-lg tracking-[-0.01em]">
-                  React Website
-                </p>
-                <p className="font-sans text-[10px] tracking-[0.18em] text-[var(--cs-muted)] uppercase">
-                  Real Interaction
-                </p>
-              </div>
-              <div className="relative aspect-[16/10] overflow-hidden border border-[var(--cs-line-strong)] bg-[var(--cs-bg)]">
-                <Image
-                  src="/virtual-hall-3d.png"
-                  alt="Implemented Aura Gallery virtual hall"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 45vw"
-                  className="object-cover object-[center_55%]"
-                />
-                <div className="pointer-events-none absolute top-3 right-3 border border-white/25 bg-[var(--cs-bg)]/75 px-2 py-1 font-sans text-[9px] tracking-[0.16em] text-white/70 uppercase backdrop-blur-sm">
-                  React / CSS
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--cs-bg)]/70 to-transparent px-4 py-3">
-                  <p className="font-sans text-[11px] tracking-[0.08em] text-white/80">
-                    60fps 워킹 · 드래그로 시선 이동 · 실시간 라이트 모드
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </motion.div>
       </div>

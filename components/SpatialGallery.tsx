@@ -30,11 +30,12 @@ function ScaleMarker({ work }: { work: Artwork }) {
 /** Remap physical width into a readable display range (keeps relative scale). */
 const DISPLAY_MIN_PCT = 55;
 
-/** Curated display widths — Ember largest, then Violet, then Verdant. */
+/** Curated display widths — Ember largest; Bronze modest so it sits above its title. */
 const DISPLAY_WIDTH_PCT: Partial<Record<string, number>> = {
   "ember-field": 100,
   "violet-impasto": 84,
   "verdant-interval": 82,
+  "bronze-ascent": 68,
 };
 
 function displayWidthPct(
@@ -185,13 +186,7 @@ export function SpatialGallery() {
         </div>
       </div>
 
-      <div
-        className="relative px-6 py-12 md:px-10 md:py-16"
-        style={{
-          background:
-            "linear-gradient(180deg, #f7f5f1 0%, #f3f1ec 45%, #eeebe5 100%)",
-        }}
-      >
+      <div className="relative bg-white px-6 py-12 md:px-10 md:py-16">
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-end gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16">
           {reduceMotion ? (
             visible.map((work, index) => (
