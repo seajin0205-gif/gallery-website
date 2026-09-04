@@ -26,6 +26,19 @@ html {
   scroll-behavior: smooth;
 }
 
+.page-gutter {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1600px;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .page-gutter {
+    padding-inline: 2.5rem;
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -55,19 +68,19 @@ body {
 
 /* Default: wait for intro dark hold before copy rises */
 .hero-copy-after-intro .hero-rise {
-  animation: hero-rise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.15s both;
+  animation: hero-rise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.32s both;
 }
 
 .hero-copy-after-intro .hero-rise-delay-1 {
-  animation-delay: 2.4s;
+  animation-delay: 2.57s;
 }
 
 .hero-copy-after-intro .hero-rise-delay-2 {
-  animation-delay: 2.6s;
+  animation-delay: 2.77s;
 }
 
 .hero-copy-after-intro .hero-rise-delay-3 {
-  animation-delay: 2.8s;
+  animation-delay: 2.97s;
 }
 
 .hero-copy-instant .hero-rise {
@@ -76,7 +89,7 @@ body {
   transform: none;
 }
 
-/* Intro veil: black hold while 80→100 loads, then soft full-frame fade */
+/* Intro veil: black hold while 0→100 loads, then soft full-frame fade */
 .hero-intro-veil {
   background: rgb(18, 17, 15);
   opacity: 1;

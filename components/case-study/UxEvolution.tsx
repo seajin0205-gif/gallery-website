@@ -1,64 +1,21 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease, delay: 0.05 + i * 0.08 },
-  }),
-};
+import { motion } from "framer-motion";
+import { artworksBySlug } from "@/data/artworks";
+import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 const moodboard = [
+  { slug: "ember-field" },
   {
-    src: "/ember main.png",
-    alt: "Ember Field",
-    title: "Ember Field",
-    no: "01",
-    color: "#e85d4a",
+    slug: "violet-impasto",
+    objectClass:
+      "object-[center_38%] scale-[1.18] brightness-110 contrast-110 saturate-125",
   },
-  {
-    src: "/violet-v2.png",
-    alt: "Violet Impasto",
-    title: "Violet Impasto",
-    no: "02",
-    color: "#8f75c9",
-    // Pull the purple field into frame and lift midtones so the hue reads clearly
-    objectClass: "object-[center_38%] scale-[1.18] brightness-110 contrast-110 saturate-125",
-  },
-  {
-    src: "/verdant.png",
-    alt: "Verdant Interval",
-    title: "Verdant Interval",
-    no: "03",
-    color: "#4fad8f",
-  },
-  {
-    src: "/silver-gallery-v3.png",
-    alt: "Silver Aperture",
-    title: "Silver Aperture",
-    no: "04",
-    color: "#6a96c4",
-  },
-  {
-    src: "/large-abstract.png",
-    alt: "Gold Arc",
-    title: "Gold Arc",
-    no: "05",
-    color: "#d9a83a",
-  },
-  {
-    src: "/bronze-gallery-v4.png",
-    alt: "Bronze Ascent",
-    title: "Bronze Ascent",
-    no: "06",
-    color: "#d4895a",
-  },
+  { slug: "verdant-interval" },
+  { slug: "silver-aperture" },
+  { slug: "gold-arc" },
+  { slug: "bronze-ascent" },
 ] as const;
 
 const wireframes = [
@@ -247,7 +204,7 @@ function WireframePanel({
           <div className="relative flex h-full flex-col overflow-hidden bg-[var(--cs-bg)]">
             <div className="absolute inset-0">
               <Image
-                src="/aura-gallery-exterior-v2026.png"
+                src="/aura-gallery-exterior.png"
                 alt=""
                 fill
                 sizes="280px"
@@ -269,8 +226,7 @@ function WireframePanel({
 }
 
 export function UxEvolution() {
-  const prefersReduced = useReducedMotion();
-  const reduceMotion = Boolean(prefersReduced);
+  const reduceMotion = useCaseStudyMotion();
 
   return (
     <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
@@ -341,29 +297,33 @@ export function UxEvolution() {
                 Moodboard
               </p>
               <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-3 md:gap-2">
-                {moodboard.map((img) => (
+                {moodboard.map((tile) => {
+                  const work = artworksBySlug.get(tile.slug);
+                  if (!work) return null;
+                  return (
                   <div
-                    key={img.no}
+                    key={work.slug}
                     className="relative aspect-[4/3] overflow-hidden bg-[var(--cs-bg-elevated)]"
-                    style={{ boxShadow: `inset 0 0 0 1.5px ${img.color}` }}
+                    style={{ boxShadow: `inset 0 0 0 1.5px ${work.accent}` }}
                   >
                     <Image
-                      src={img.src}
-                      alt={img.alt}
+                      src={work.image}
+                      alt={work.title}
                       fill
                       sizes="(max-width: 1024px) 40vw, 18vw"
-                      className={`object-cover ${"objectClass" in img ? img.objectClass : ""}`}
+                      className={`object-cover ${"objectClass" in tile ? tile.objectClass : ""}`}
                     />
                     <div
                       aria-hidden
                       className="absolute inset-x-0 bottom-0 h-1"
-                      style={{ backgroundColor: img.color }}
+                      style={{ backgroundColor: work.accent }}
                     />
                     <span className="sr-only">
-                      {img.title} · exhibition color {img.color}
+                      {work.title} · exhibition color {work.accent}
                     </span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -474,7 +434,7 @@ export function UxEvolution() {
                     className={`relative w-full overflow-hidden bg-[var(--cs-surface)] ${device.aspect}`}
                   >
                     <Image
-                      src="/aura-gallery-exterior-v2026.png"
+                      src="/aura-gallery-exterior.png"
                       alt={`Aura Gallery on ${device.name}`}
                       fill
                       sizes="(max-width: 768px) 40vw, 28vw"

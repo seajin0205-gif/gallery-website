@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local scratch / image-processing leftovers
+*.bak
+*.diamond-bak
+*.tmp
+tmp-*.png

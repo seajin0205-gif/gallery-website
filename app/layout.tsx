@@ -60,6 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${newsreader.variable} ${sourceSans.variable} ${gowunBatang.variable} ${notoSansKr.variable} ${hahmlet.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans text-ink">{children}</body>

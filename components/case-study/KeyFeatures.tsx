@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
   useCallback,
@@ -8,27 +7,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { FloorPlan } from "@/components/FloorPlan";
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.85, ease, delay: 0.06 + i * 0.1 },
-  }),
-};
-
-const HeroHallPreview = dynamic(
-  () =>
-    import("@/components/virtual-hall/HeroHallPreview").then(
-      (m) => m.HeroHallPreview,
-    ),
-  { ssr: false },
-);
+import { motion } from "framer-motion";
+import { FloorPlan } from "@/components/virtual-hall/FloorPlan";
+import { LazyHallPreview } from "@/components/virtual-hall/LazyHallPreview";
+import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 type Overlay = {
   title: string;
@@ -76,7 +58,7 @@ const features: FeaturePanel[] = [
     title: "Dynamic Artwork Viewer",
     visual: "image",
     tone: "dark",
-    image: "/violet-v2.png",
+    image: "/violet-impasto.png",
     imageAlt: "Close inspection of Violet Impasto canvas texture",
     objectPosition: "object-[center_40%]",
     overlays: [
@@ -303,8 +285,7 @@ function FloorPlanDiagram({ reduceMotion }: { reduceMotion: boolean }) {
 }
 
 export function KeyFeatures() {
-  const prefersReduced = useReducedMotion();
-  const reduceMotion = Boolean(prefersReduced);
+  const reduceMotion = useCaseStudyMotion();
 
   return (
     <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">
@@ -394,11 +375,12 @@ export function KeyFeatures() {
                           alt={feature.imageAlt ?? ""}
                           fill
                           sizes="(max-width: 1280px) 100vw, 1600px"
+                          loading="eager"
                           className="object-cover object-[center_48%]"
                           aria-hidden
                         />
                       ) : null}
-                      <HeroHallPreview
+                      <LazyHallPreview
                         reduceMotion={reduceMotion}
                         className="absolute inset-0"
                       />

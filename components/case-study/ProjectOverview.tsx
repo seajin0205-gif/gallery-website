@@ -1,18 +1,8 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.85, ease, delay: 0.08 + i * 0.08 },
-  }),
-};
+import { motion } from "framer-motion";
+import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 const meta = [
   {
@@ -68,8 +58,7 @@ const meta = [
 ] as const;
 
 export function ProjectOverview() {
-  const prefersReduced = useReducedMotion();
-  const reduceMotion = Boolean(prefersReduced);
+  const reduceMotion = useCaseStudyMotion();
 
   return (
     <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">

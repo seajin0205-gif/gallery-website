@@ -1,22 +1,12 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { ContactShadows, Environment } from "@react-three/drei";
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MutableRefObject,
-} from "react";
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
-import { artworks } from "@/data/artworks";
-import { ArtworkMesh } from "./ArtworkMesh";
-import { GalleryLights } from "./GalleryLights";
+import { HallContents } from "./HallContents";
 import { PlayerControls } from "./PlayerControls";
-import { Room } from "./Room";
-import { PLACEMENTS, ROOM, type LightMode } from "./types";
+import { useClientReady } from "./useClientReady";
+import { EYE_HEIGHT, type LightMode } from "./types";
 
 export type HallSceneProps = {
   currentSlug: string;
@@ -49,45 +39,15 @@ function SceneContent({
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
 
-  const worksBySlug = useMemo(() => {
-    return new Map(artworks.map((w) => [w.slug, w]));
-  }, []);
-
   return (
     <>
-      <GalleryLights mode={mode} spotIntensity={spotIntensity} />
-      <Room />
-      <ContactShadows
-        frames={1}
-        position={[0, 0.015, 0]}
-        opacity={0.38}
-        scale={Math.max(ROOM.width, ROOM.depth) + 4}
-        blur={2.6}
-        far={9}
-        resolution={512}
-        color="#2a2620"
+      <HallContents
+        mode={mode}
+        spotIntensity={spotIntensity}
+        currentSlug={currentSlug}
+        selectedSlug={selectedSlug}
+        onSelect={onSelect}
       />
-      {/* Textures / HDR suspend independently so the room never goes blank */}
-      <Suspense fallback={null}>
-        {PLACEMENTS.map((p) => {
-          const work = worksBySlug.get(p.slug);
-          if (!work) return null;
-          return (
-            <ArtworkMesh
-              key={p.slug}
-              work={work}
-              position={p.position}
-              rotationY={p.rotationY}
-              isCurrent={p.slug === currentSlug}
-              isSelected={p.slug === selectedSlug}
-              onSelect={onSelect}
-            />
-          );
-        })}
-      </Suspense>
-      <Suspense fallback={null}>
-        <Environment preset="apartment" environmentIntensity={0.28} />
-      </Suspense>
       <PlayerControls
         active={active}
         reduceMotion={reduceMotion}
@@ -113,8 +73,7 @@ export function HallScene({
   clickWalk,
   dragLook,
 }: HallSceneProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const ready = useClientReady();
   const dragState = useRef<{
     pointerId: number;
     startX: number;
@@ -123,10 +82,6 @@ export function HallScene({
     lastY: number;
     dragging: boolean;
   } | null>(null);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
 
   useEffect(() => {
     if (document.pointerLockElement) {
@@ -189,7 +144,6 @@ export function HallScene({
 
   return (
     <div
-      ref={containerRef}
       className="relative h-full w-full"
       onPointerLeave={onPointerLeave}
       onPointerDown={active ? onPointerDown : undefined}
@@ -199,17 +153,13 @@ export function HallScene({
     >
       {ready && (
         <Canvas
-          shadows
-          camera={{ fov: 70, near: 0.05, far: 48, position: [0, 1.62, 7.6] }}
+          shadows="percentage"
+          camera={{ fov: 70, near: 0.05, far: 48, position: [0, EYE_HEIGHT, 7.6] }}
           gl={{
             antialias: true,
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.02,
             powerPreference: "high-performance",
-          }}
-          onCreated={({ gl }) => {
-            gl.shadowMap.enabled = true;
-            gl.shadowMap.type = THREE.PCFSoftShadowMap;
           }}
           onPointerMissed={() => onSelect("")}
           dpr={[1, 1.75]}

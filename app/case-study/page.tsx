@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CaseStudyCover } from "@/components/case-study/CaseStudyCover";
+import { CaseStudy } from "@/components/case-study/CaseStudy";
 
 export const metadata: Metadata = {
   title: "Case Study — Aura Gallery",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function CaseStudyPage() {
   return (
     <main className="case-study-shell min-h-svh" lang="ko">
-      <CaseStudyCover />
+      <CaseStudy />
     </main>
   );
 }

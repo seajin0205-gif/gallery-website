@@ -11,7 +11,7 @@ export function SiteNav({ tone = "light" }: SiteNavProps) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-6 py-6 md:px-10">
+      <div className="page-gutter flex items-center justify-between py-6">
         <Link
           href="/"
           className={`pointer-events-auto font-display text-xl font-normal tracking-[0.04em] ${color} transition-opacity hover:opacity-70`}

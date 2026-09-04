@@ -21,13 +21,12 @@ export type Artwork = {
   kind: ArtworkKind;
   image: string;
   textureImage: string;
+  /** Transparent cutout for 3D sculpture meshes */
+  cutoutImage?: string;
+  /** Plan / moodboard accent */
+  accent: string;
   curatorNote: string;
   featured?: boolean;
-  /** Asymmetric wall placement hints (desktop) */
-  wall: {
-    top: string;
-    width: string;
-  };
 };
 
 export const filterLabels: Record<ArtworkCategory | "all", string> = {
@@ -37,6 +36,14 @@ export const filterLabels: Record<ArtworkCategory | "all", string> = {
   architectural: "Architectural Projects",
   chronological: "Chronological",
 };
+
+export const filterKeys = [
+  "all",
+  "curated",
+  "large-canvas",
+  "architectural",
+  "chronological",
+] as const satisfies readonly (ArtworkCategory | "all")[];
 
 export const artworks: Artwork[] = [
   {
@@ -50,11 +57,11 @@ export const artworks: Artwork[] = [
     imageHeight: 864,
     category: ["large-canvas", "chronological"],
     kind: "painting",
-    image: "/violet-v2.png",
-    textureImage: "/violet-v2.png",
+    image: "/violet-impasto.png",
+    textureImage: "/violet-impasto.png",
+    accent: "#8f75c9",
     curatorNote:
       "Yellow moves through plum like a current. Up close, the canvas weave and knife ridges become the subject.",
-    wall: { top: "6%", width: "min(26vw, 320px)" },
   },
   {
     slug: "ember-field",
@@ -67,12 +74,12 @@ export const artworks: Artwork[] = [
     imageHeight: 798,
     category: ["curated", "large-canvas", "chronological"],
     kind: "painting",
-    image: "/ember main.png",
-    textureImage: "/ember main.png",
+    image: "/ember-field.png",
+    textureImage: "/ember-field.png",
     featured: true,
+    accent: "#e85d4a",
     curatorNote:
       "A warm surge of pigment — reds and yellows pressed thick enough to catch gallery light. The first work you meet in the lobby, and the measure against which the wall is read.",
-    wall: { top: "10%", width: "min(44vw, 560px)" },
   },
   {
     slug: "verdant-interval",
@@ -85,11 +92,11 @@ export const artworks: Artwork[] = [
     imageHeight: 843,
     category: ["curated", "chronological"],
     kind: "painting",
-    image: "/verdant.png",
-    textureImage: "/verdant.png",
+    image: "/verdant-interval.png",
+    textureImage: "/verdant-interval.png",
+    accent: "#4fad8f",
     curatorNote:
       "Forest green holds the field — ivory light opens through the layers while deep purple gathers at the edge, kin to Violet and Ember in the same exhibition air.",
-    wall: { top: "14%", width: "min(38vw, 460px)" },
   },
   {
     slug: "silver-aperture",
@@ -103,11 +110,12 @@ export const artworks: Artwork[] = [
     imageHeight: 1536,
     category: ["architectural", "curated", "chronological"],
     kind: "sculpture",
-    image: "/silver-gallery-v3.png",
-    textureImage: "/silver-v2.png",
+    image: "/silver-aperture.png",
+    textureImage: "/silver-aperture-texture.png",
+    cutoutImage: "/silver-aperture-cutout.png",
+    accent: "#6a96c4",
     curatorNote:
       "A mirrored void holds the room. Reflections fold visitors into the form — scale becomes relational, not absolute.",
-    wall: { top: "8%", width: "min(22vw, 280px)" },
   },
   {
     slug: "gold-arc",
@@ -120,11 +128,11 @@ export const artworks: Artwork[] = [
     imageHeight: 1151,
     category: ["curated", "large-canvas", "architectural"],
     kind: "painting",
-    image: "/large-abstract.png",
-    textureImage: "/large-abstract.png",
+    image: "/gold-arc.png",
+    textureImage: "/gold-arc.png",
+    accent: "#d9a83a",
     curatorNote:
       "Black and graphite strokes gather around a single gold interval — architecture suggested by interruption rather than line.",
-    wall: { top: "18%", width: "min(32vw, 400px)" },
   },
   {
     slug: "bronze-ascent",
@@ -138,16 +146,26 @@ export const artworks: Artwork[] = [
     imageHeight: 1536,
     category: ["architectural", "chronological"],
     kind: "sculpture",
-    image: "/bronze-gallery-v4.png",
-    textureImage: "/sculpture.png",
+    image: "/bronze-ascent.png",
+    textureImage: "/bronze-ascent-texture.png",
+    cutoutImage: "/bronze-ascent-cutout.png",
+    accent: "#d4895a",
     curatorNote:
       "A rising ribbon of bronze — flame without fire. The vertical pull asks the body to look up before reading the label.",
-    wall: { top: "4%", width: "min(20vw, 260px)" },
   },
 ];
 
+export const artworksBySlug: ReadonlyMap<string, Artwork> = new Map(
+  artworks.map((work) => [work.slug, work]),
+);
+
 export function getArtworkBySlug(slug: string): Artwork | undefined {
-  return artworks.find((work) => work.slug === slug);
+  return artworksBySlug.get(slug);
+}
+
+export function formatCatalogNumber(slug: string): string {
+  const index = artworks.findIndex((work) => work.slug === slug);
+  return String(Math.max(index, 0) + 1).padStart(2, "0");
 }
 
 export function getFeaturedArtwork(): Artwork {

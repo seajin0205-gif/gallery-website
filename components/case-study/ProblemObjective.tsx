@@ -1,26 +1,16 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.85, ease, delay: 0.06 + i * 0.09 },
-  }),
-};
+import { motion } from "framer-motion";
+import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 const flatGridImages = [
-  { src: "/violet-v2.png", alt: "Violet Impasto" },
-  { src: "/ember main.png", alt: "Ember Field" },
-  { src: "/large-abstract.png", alt: "Large abstract" },
-  { src: "/silver-v2.png", alt: "Silver Aperture" },
-  { src: "/verdant.png", alt: "Verdant Interval" },
-  { src: "/bronze-gallery-v4.png", alt: "Bronze Ascent" },
+  { src: "/violet-impasto.png", alt: "Violet Impasto" },
+  { src: "/ember-field.png", alt: "Ember Field" },
+  { src: "/gold-arc.png", alt: "Gold Arc" },
+  { src: "/silver-aperture-texture.png", alt: "Silver Aperture" },
+  { src: "/verdant-interval.png", alt: "Verdant Interval" },
+  { src: "/bronze-ascent.png", alt: "Bronze Ascent" },
 ] as const;
 
 const problems = [
@@ -158,8 +148,7 @@ function IconMotion() {
 }
 
 export function ProblemObjective() {
-  const prefersReduced = useReducedMotion();
-  const reduceMotion = Boolean(prefersReduced);
+  const reduceMotion = useCaseStudyMotion();
 
   return (
     <section className="relative overflow-hidden bg-[var(--cs-section)] text-[var(--cs-ink)]">

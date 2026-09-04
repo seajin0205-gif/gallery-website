@@ -12,7 +12,7 @@ type ArtworkMeshProps = {
   isCurrent: boolean;
   isSelected: boolean;
   onSelect: (slug: string) => void;
-  /** Extra scale on top of PAINT_SCALE (hero preview, etc.) */
+  /** Extra scale on top of PAINT_SCALE (hall preview, etc.) */
   scaleMultiplier?: number;
 };
 
@@ -23,7 +23,7 @@ function cmToM(cm: number) {
 /** Max painting height so frames clear floor and ceiling in the hall */
 const ROOM_SAFE_PAINT_H = 2.7;
 
-/** Extra display scale for hero-facing wall works */
+/** Extra display scale for featured wall works */
 const PAINT_SCALE: Record<string, number> = {
   "ember-field": 1.28,
 };
@@ -45,9 +45,22 @@ function prepareTexture(texture: THREE.Texture, opts?: { cutout?: boolean }) {
 }
 
 function sculptureSrcFor(work: Artwork) {
-  if (work.slug === "bronze-ascent") return "/bronze-sculpture-isolated.png?v=sit1";
-  if (work.slug === "silver-aperture") return "/silver-sculpture-isolated.png?v=nopod1";
-  return work.textureImage;
+  return work.cutoutImage ?? work.textureImage;
+}
+
+function selectHandlers(slug: string, onSelect: (slug: string) => void) {
+  return {
+    onClick: (e: { stopPropagation: () => void }) => {
+      e.stopPropagation();
+      onSelect(slug);
+    },
+    onPointerOver: () => {
+      document.body.style.cursor = "pointer";
+    },
+    onPointerOut: () => {
+      document.body.style.cursor = "auto";
+    },
+  };
 }
 
 function useSculptureMaterial(
@@ -91,12 +104,11 @@ function SculptureMesh({
   work: Artwork;
   position: [number, number, number];
   rotationY: number;
-  isCurrent: boolean;
   onSelect: (slug: string) => void;
 }) {
   const isSilver = work.slug === "silver-aperture";
   const isBronze = work.slug === "bronze-ascent";
-  const cutout = isSilver || isBronze;
+  const cutout = Boolean(work.cutoutImage);
   const texture = useTexture(sculptureSrcFor(work));
   useLayoutEffect(() => {
     prepareTexture(texture, { cutout });
@@ -221,16 +233,7 @@ function SculptureMesh({
         castShadow
         material={material}
         renderOrder={3}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(work.slug);
-        }}
-        onPointerOver={() => {
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = "auto";
-        }}
+        {...selectHandlers(work.slug, onSelect)}
       >
         <planeGeometry args={[artW, artH]} />
       </mesh>
@@ -315,16 +318,7 @@ function PaintingMesh({
       <mesh
         position={[0, 0, 0.014]}
         castShadow
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(work.slug);
-        }}
-        onPointerOver={() => {
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = "auto";
-        }}
+        {...selectHandlers(work.slug, onSelect)}
       >
         <planeGeometry args={[w, h]} />
         <meshPhysicalMaterial
@@ -349,7 +343,6 @@ export function ArtworkMesh(props: ArtworkMeshProps) {
         work={props.work}
         position={props.position}
         rotationY={props.rotationY}
-        isCurrent={props.isCurrent}
         onSelect={props.onSelect}
       />
     );

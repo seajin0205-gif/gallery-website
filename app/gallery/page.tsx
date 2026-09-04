@@ -1,4 +1,4 @@
-import { SpatialGallery } from "@/components/SpatialGallery";
+import { GalleryWall } from "@/components/GalleryWall";
 import { SiteNav } from "@/components/SiteNav";
 import { brand } from "@/lib/brand";
 
@@ -11,7 +11,7 @@ export default function GalleryPage() {
   return (
     <main>
       <SiteNav tone="dark" />
-      <SpatialGallery />
+      <GalleryWall />
     </main>
   );
 }

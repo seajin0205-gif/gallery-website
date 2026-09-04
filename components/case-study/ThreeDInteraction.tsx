@@ -1,28 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
-import type { HallCameraPreset } from "@/components/virtual-hall/HeroHallPreview";
-
-const ease = [0.22, 1, 0.36, 1] as const;
-
-const HeroHallPreview = dynamic(
-  () =>
-    import("@/components/virtual-hall/HeroHallPreview").then(
-      (m) => m.HeroHallPreview,
-    ),
-  { ssr: false },
-);
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.85, ease, delay: 0.05 + i * 0.08 },
-  }),
-};
+import { motion } from "framer-motion";
+import type { HallCameraPreset } from "@/components/virtual-hall/HallPreview";
+import { LazyHallPreview } from "@/components/virtual-hall/LazyHallPreview";
+import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 const flow = [
   "SPATIAL CONCEPT",
@@ -58,7 +40,7 @@ function PrototypeFrame({
           className={`object-cover ${fallbackPosition}`}
           aria-hidden
         />
-        <HeroHallPreview
+        <LazyHallPreview
           preset={preset}
           reduceMotion={reduceMotion}
           className="absolute inset-0"
@@ -191,8 +173,7 @@ function FocusArtworkFrame({
 }
 
 export function ThreeDInteraction() {
-  const prefersReduced = useReducedMotion();
-  const reduceMotion = Boolean(prefersReduced);
+  const reduceMotion = useCaseStudyMotion();
 
   return (
     <section className="relative overflow-hidden bg-[var(--cs-product)] text-[#1c1b19]">
@@ -302,7 +283,7 @@ export function ThreeDInteraction() {
 
           <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_auto_1fr] md:gap-5 lg:gap-6">
             <ArtworkFrame
-              src="/violet-gallery-v1.png"
+              src="/violet-impasto-default.png"
               alt="Artwork default state in the hall"
               label="02A / Default"
               objectPosition="object-[center_45%]"
@@ -319,7 +300,7 @@ export function ThreeDInteraction() {
               </p>
             </div>
             <FocusArtworkFrame
-              src="/violet-v2.png"
+              src="/violet-impasto.png"
               alt="Artwork focus state"
               label="02B / Focus"
               caption="Violet Impasto"

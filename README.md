@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AURA — Interactive Digital Gallery
 
-## Getting Started
+A spatial gallery website that presents paintings and sculpture at walking pace — not as a thumbnail grid, but as works on a wall you move through.
 
-First, run the development server:
+## Routes
+
+| Path | Page |
+| --- | --- |
+| `/` | Lobby / gallery exterior |
+| `/gallery` | Spatial exhibition wall |
+| `/artwork/[slug]` | Catalog, zoom viewer, virtual wall, walkable 3D hall |
+| `/case-study` | Design case study (Korean) |
+
+## Stack
+
+- [Next.js](https://nextjs.org) (App Router)
+- React 19, TypeScript, Tailwind CSS 4
+- Three.js via React Three Fiber (walkable hall)
+- Framer Motion
+
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+app/                      /, /gallery, /artwork/[slug], /case-study
+components/               lobby, gallery wall, shared chrome
+                          (Hero, GalleryAbout, GalleryWall, SiteNav,
+                           Kicker, TextTabs, CtaLink, ArtworkSection)
+components/artwork/       artwork page (ZoomViewer, WallPreview,
+                          ExhibitionAbout, InquiryForm)
+components/virtual-hall/  walkable 3D hall (VirtualHall, HallScene,
+                          HallContents, HallPreview, HallLights)
+components/case-study/    design case study
+data/artworks.ts          exhibition catalog
+public/                   artwork images, named by slug
+public/virtual-wall/      wall / room photographs
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Names follow the visitor path: **GalleryWall** is the `/gallery` grid, **WallPreview** is the 2D visitor photo, **VirtualHall** is the walkable 3D room.

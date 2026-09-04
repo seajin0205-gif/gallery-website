@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
-import { ZoomViewer } from "@/components/ZoomViewer";
-import { VirtualWallScene } from "@/components/VirtualWallScene";
-import { VirtualHall } from "@/components/VirtualHall";
-import { ExhibitionAbout } from "@/components/ExhibitionAbout";
+import { ZoomViewer } from "@/components/artwork/ZoomViewer";
+import { WallPreview } from "@/components/artwork/WallPreview";
+import { VirtualHall } from "@/components/virtual-hall/VirtualHall";
+import { ExhibitionAbout } from "@/components/artwork/ExhibitionAbout";
 import {
   artworks,
+  formatCatalogNumber,
   formatDimensions,
   getArtworkBySlug,
 } from "@/data/artworks";
@@ -38,16 +39,14 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
     notFound();
   }
 
-  const catalogIndex =
-    artworks.findIndex((entry) => entry.slug === work.slug) + 1;
-  const catalogNo = String(catalogIndex).padStart(2, "0");
+  const catalogNo = formatCatalogNumber(work.slug);
 
   return (
     <main className="min-h-[100svh] bg-white">
       <SiteNav tone="dark" />
 
-      {/* 1) Texture zoom + exhibition catalog */}
-      <div className="mx-auto grid max-w-[1600px] gap-14 px-6 pb-10 pt-28 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)] lg:gap-20 lg:px-10">
+      {/* Texture zoom + exhibition catalog */}
+      <div className="page-gutter grid gap-14 pb-10 pt-28 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)] lg:gap-20">
         <div className="min-w-0">
           <ZoomViewer work={work} />
         </div>
@@ -70,18 +69,9 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
           </p>
 
           <dl className="mt-8 space-y-4 border-t border-ink/15 pt-8 text-base md:text-lg">
-            <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
-              <dt className="tracking-[0.06em] text-muted">Medium</dt>
-              <dd className="text-ink">{work.medium}</dd>
-            </div>
-            <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
-              <dt className="tracking-[0.06em] text-muted">Dimensions</dt>
-              <dd className="text-ink">{formatDimensions(work)}</dd>
-            </div>
-            <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
-              <dt className="tracking-[0.06em] text-muted">Year</dt>
-              <dd className="text-ink">{work.year}</dd>
-            </div>
+            <SpecRow label="Medium" value={work.medium} />
+            <SpecRow label="Dimensions" value={formatDimensions(work)} />
+            <SpecRow label="Year" value={String(work.year)} />
           </dl>
 
           <div className="mt-12 border-t border-ink/15 pt-10">
@@ -111,14 +101,19 @@ export default async function ArtworkPage({ params }: ArtworkPageProps) {
         </aside>
       </div>
 
-      {/* 2) Directly under exhibition catalog — requested gallery scene */}
-      <VirtualWallScene work={work} />
+      <WallPreview work={work} />
 
-      {/* 3) Walkable 3D hall with light switch */}
       <VirtualHall currentSlug={work.slug} />
-
-      {/* 4) Exhibition statement, floor plan, contact */}
       <ExhibitionAbout currentSlug={work.slug} />
     </main>
+  );
+}
+
+function SpecRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
+      <dt className="tracking-[0.06em] text-muted">{label}</dt>
+      <dd className="text-ink">{value}</dd>
+    </div>
   );
 }

@@ -6,18 +6,40 @@ import { brand } from "@/lib/brand";
 import { getFeaturedArtwork } from "@/data/artworks";
 import { CtaLink } from "@/components/CtaLink";
 
-const LOAD_FROM = 80;
-const LOAD_TO = 100;
-const LOAD_MS = 1700;
+const LOAD_MS = 2000;
 const HOLD_MS = 320;
 const FADE_MS = 1800;
 
 const RING_R = 20;
-const RING_C = 2 * Math.PI * RING_R;
 
-function IntroGauge({ progress }: { progress: number }) {
-  const value = Math.min(Math.max(progress, 0), 100);
-  const offset = RING_C * (1 - value / 100);
+function IntroGauge() {
+  const ringRef = useRef<SVGCircleElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const ring = ringRef.current;
+    const label = labelRef.current;
+    if (!ring) return;
+
+    const startedAt = performance.now();
+    let raf = 0;
+    let lastShown = -1;
+
+    const tick = (now: number) => {
+      const t = Math.min((now - startedAt) / LOAD_MS, 1);
+      ring.setAttribute("stroke-dashoffset", String(100 * (1 - t)));
+      if (t > 0.02) ring.setAttribute("stroke-linecap", "round");
+      const shown = Math.round(t * 100);
+      if (label && shown !== lastShown) {
+        lastShown = shown;
+        label.textContent = String(shown);
+      }
+      if (t < 1) raf = window.requestAnimationFrame(tick);
+    };
+
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div className="relative size-[3.25rem] md:size-[3.75rem]" aria-hidden>
@@ -25,7 +47,6 @@ function IntroGauge({ progress }: { progress: number }) {
         viewBox="0 0 56 56"
         className="absolute inset-0 size-full -rotate-90"
       >
-        {/* Soft outer halo track */}
         <circle
           cx="28"
           cy="28"
@@ -35,7 +56,6 @@ function IntroGauge({ progress }: { progress: number }) {
           strokeWidth="0.75"
           strokeDasharray="2 3.2"
         />
-        {/* Main track */}
         <circle
           cx="28"
           cy="28"
@@ -44,24 +64,24 @@ function IntroGauge({ progress }: { progress: number }) {
           stroke="rgba(255,255,255,0.12)"
           strokeWidth="1.25"
         />
-        {/* Progress */}
         <circle
+          ref={ringRef}
           cx="28"
           cy="28"
           r={RING_R}
           fill="none"
           stroke="rgba(255,255,255,0.95)"
           strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeDasharray={RING_C}
-          strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 80ms linear" }}
+          strokeLinecap="butt"
+          pathLength={100}
+          strokeDasharray="100"
+          strokeDashoffset="100"
         />
       </svg>
 
       <div className="absolute inset-0 grid place-items-center">
         <p className="flex items-baseline justify-center font-display text-[0.7rem] leading-none tabular-nums tracking-[0.04em] text-white md:text-[0.8rem]">
-          <span>{Math.round(value)}</span>
+          <span ref={labelRef}>0</span>
           <span className="ml-[0.12em] text-[0.52em] tracking-[0.1em] text-white/50">
             %
           </span>
@@ -78,7 +98,6 @@ export function Hero() {
   const frameRef = useRef<number | null>(null);
   const [veilGone, setVeilGone] = useState(false);
   const [veilFading, setVeilFading] = useState(false);
-  const [loadProgress, setLoadProgress] = useState(LOAD_FROM);
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -89,40 +108,24 @@ export function Hero() {
 
     if (prefersReduced) {
       setVeilGone(true);
-      setLoadProgress(LOAD_TO);
       return;
     }
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const startedAt = performance.now();
-    let raf = 0;
     let holdTimer = 0;
     let doneTimer = 0;
-
-    const tick = (now: number) => {
-      const t = Math.min((now - startedAt) / LOAD_MS, 1);
-      const eased = 1 - (1 - t) ** 3;
-      setLoadProgress(LOAD_FROM + (LOAD_TO - LOAD_FROM) * eased);
-
-      if (t < 1) {
-        raf = window.requestAnimationFrame(tick);
-        return;
-      }
-
-      setLoadProgress(LOAD_TO);
+    const loadTimer = window.setTimeout(() => {
       holdTimer = window.setTimeout(() => {
         setVeilFading(true);
         doneTimer = window.setTimeout(() => setVeilGone(true), FADE_MS);
       }, HOLD_MS);
-    };
-
-    raf = window.requestAnimationFrame(tick);
+    }, LOAD_MS);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.cancelAnimationFrame(raf);
+      window.clearTimeout(loadTimer);
       window.clearTimeout(holdTimer);
       window.clearTimeout(doneTimer);
     };
@@ -177,9 +180,9 @@ export function Hero() {
           }`}
           role="status"
           aria-live="polite"
-          aria-label={`Loading ${Math.round(loadProgress)} percent`}
+          aria-label="Loading"
         >
-          <IntroGauge progress={loadProgress} />
+          <IntroGauge />
         </div>
       ) : null}
 
@@ -194,7 +197,8 @@ export function Hero() {
             src={featured.image}
             alt={featured.title}
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="100vw"
             className="object-cover object-center"
           />
@@ -209,11 +213,11 @@ export function Hero() {
         />
 
         <div
-          className={`relative z-10 flex h-full flex-col justify-end px-6 pb-16 pt-28 md:px-10 md:pb-20 ${
+          className={`relative z-10 flex h-full flex-col justify-end pb-16 pt-28 md:pb-20 ${
             reduceMotion ? "hero-copy-instant" : "hero-copy-after-intro"
           }`}
         >
-          <div className="mx-auto w-full max-w-[1600px]">
+          <div className="page-gutter">
             <p className="hero-rise font-display text-[clamp(3.25rem,12vw,9rem)] font-normal leading-[0.9] tracking-[-0.01em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)]">
               {brand.name}
             </p>

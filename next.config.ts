@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* local public images only */
+  images: {
+    qualities: [75, 95],
+  },
 };
 
 export default nextConfig;
