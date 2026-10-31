@@ -23,7 +23,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 .page-gutter {
@@ -204,6 +204,115 @@ body {
 
 .exhibition-panel {
   background: #ffffff;
+}
+
+/* Desktop pointer — fixed overlay, so it never shifts layout. Hidden on touch. */
+.cursor-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cursor-root[data-hidden="true"],
+.cursor-root[data-mode="native"] {
+  opacity: 0;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: transparent;
+  color: #1c1b19;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition:
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    opacity 0.35s ease,
+    box-shadow 0.4s ease;
+}
+
+.cursor-root[data-mode="link"] .cursor-ring,
+.cursor-root[data-mode="view"] .cursor-ring {
+  opacity: 1;
+}
+
+.cursor-root[data-mode="link"] .cursor-ring {
+  width: 48px;
+  height: 48px;
+}
+
+.cursor-root[data-mode="view"] .cursor-dot {
+  opacity: 0;
+}
+
+.cursor-root[data-mode="view"] .cursor-ring {
+  width: 92px;
+  height: 92px;
+  border-color: transparent;
+  background: #fff;
+  mix-blend-mode: normal;
+  box-shadow: 0 14px 36px rgba(18, 17, 15, 0.18);
+}
+
+.cursor-label {
+  font-family: var(--font-source-sans), var(--font-noto-sans-kr), sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor-root[data-mode="view"] .cursor-label {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.06s;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-cursor input,
+  html.has-cursor textarea,
+  html.has-cursor select,
+  html.has-cursor [data-cursor="native"],
+  html.has-cursor [data-cursor="native"] * {
+    cursor: auto !important;
+  }
+
+  html.has-cursor input,
+  html.has-cursor textarea {
+    cursor: text !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

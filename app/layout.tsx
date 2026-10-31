@@ -6,6 +6,7 @@ import {
   Noto_Sans_KR,
   Source_Sans_3,
 } from "next/font/google";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 import { brand } from "@/lib/brand";
 import "./globals.css";
 
@@ -60,10 +61,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-scroll-behavior="smooth"
       className={`${newsreader.variable} ${sourceSans.variable} ${gowunBatang.variable} ${notoSansKr.variable} ${hahmlet.variable} h-full antialiased`}
     >
-      <body className="min-h-full font-sans text-ink">{children}</body>
+      <body className="min-h-full font-sans text-ink">
+        <MotionRoot>{children}</MotionRoot>
+      </body>
     </html>
   );
 }
