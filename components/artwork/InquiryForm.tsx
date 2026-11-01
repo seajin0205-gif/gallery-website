@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { Magnetic } from "@/components/motion/Magnetic";
 
 type InquiryType = "acquisition" | "collaboration" | "general";
 
@@ -187,14 +188,16 @@ export function InquiryForm() {
         <p className="text-[11px] tracking-[0.08em] text-ink">
           We reply within a few days.
         </p>
-        <button
-          type="submit"
-          disabled={sending}
-          className="inline-flex items-center gap-3 bg-ink px-5 py-3 text-xs tracking-[0.16em] uppercase text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {sending ? "Sending…" : "Send inquiry"}
-          <span aria-hidden>→</span>
-        </button>
+        <Magnetic strength={0.26}>
+          <button
+            type="submit"
+            disabled={sending}
+            className="inline-flex items-center gap-3 bg-ink px-5 py-3 text-xs tracking-[0.16em] uppercase text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {sending ? "Sending…" : "Send inquiry"}
+            <span aria-hidden>→</span>
+          </button>
+        </Magnetic>
       </div>
     </form>
   );

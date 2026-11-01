@@ -17,17 +17,17 @@ const problems = [
   {
     title: "Flat grid layout",
     detail:
-      "이미지가 균등한 타일로만 나열되어 깊이, 스케일, 여백이 없습니다.",
+      "Equal tiles hide real scale. The wall sizes each work from its dimensions; the hall is where the room gets depth.",
   },
   {
     title: "No viewing flow",
     detail:
-      "미술관 관람의 장엄함과 공간적 리듬이 사라집니다.",
+      "A grid has no path. In the hall you hold to walk and drag to look. The plan marks where the current work sits.",
   },
   {
     title: "Beauty vs. performance",
     detail:
-      "모션과 완성도가 속도와 접근성과 자주 충돌합니다.",
+      "Motion has a cost. The hall mounts when it enters view, smooth scroll stays on desktop, and reduced motion turns both off.",
   },
 ] as const;
 
@@ -35,19 +35,19 @@ const goals = [
   {
     title: "Spatial Experience",
     detail:
-      "스크롤과 포인터가 실제 전시장을 걷는 감각으로 이어집니다.",
+      "One hall, walked in first person. Day, night, and spotlight change the light, not the layout.",
     icon: IconSpatial,
   },
   {
     title: "Scalable Design System",
     detail:
-      "캡션, 모드, 그리드를 모듈화해 일관된 언어로 확장합니다.",
+      "Color, type, and easing are tokens. The white gallery and this dark study each read their own set.",
     icon: IconSystem,
   },
   {
-    title: "Smooth Interaction",
+    title: "Considered Motion",
     detail:
-      "경험 전반에서 프레임 드롭 없는 60fps 모션을 유지합니다.",
+      "Zoom and the hall use transforms. Frame rate was not measured, so none is claimed.",
     icon: IconMotion,
   },
 ] as const;
@@ -221,8 +221,7 @@ export function ProblemObjective() {
             </div>
           </div>
           <p className="mt-4 max-w-[48ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
-            기존 갤러리들은 이미지를 동일한 타일로만 쌓아 올려, 장엄함·흐름·공간의
-            깊이가 전달되지 않습니다.
+            Most gallery sites use one tile size. This project does not treat that as a finding from user research. It is the constraint the wall and the hall were designed against.
           </p>
         </motion.div>
 
@@ -243,7 +242,7 @@ export function ProblemObjective() {
               <h3 className="mt-3 font-display text-[1.35rem] leading-snug tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.5rem]">
                 {problem.title}
               </h3>
-              <p className="mt-3 max-w-[28ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+              <p className="mt-3 max-w-[34ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
                 {problem.detail}
               </p>
             </motion.div>
@@ -303,7 +302,7 @@ export function ProblemObjective() {
                 <h3 className="mt-2.5 font-display text-[1.25rem] leading-snug tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.35rem]">
                   {goal.title}
                 </h3>
-                <p className="mt-3 max-w-[26ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+                <p className="mt-3 max-w-[32ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
                   {goal.detail}
                 </p>
               </motion.article>

@@ -63,7 +63,7 @@ export function Reveal({
 
   return (
     <Tag
-      className={className}
+      className={`motion-reveal ${className ?? ""}`}
       custom={delay}
       variants={revealItem}
       initial="hidden"

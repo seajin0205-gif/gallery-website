@@ -13,6 +13,8 @@ import {
 } from "@/data/artworks";
 import { TextTabs } from "@/components/TextTabs";
 import { Kicker } from "@/components/Kicker";
+import { TiltCard } from "@/components/motion/TiltCard";
+import { staggerContainer, staggerItem } from "@/components/motion/Reveal";
 
 type FilterKey = (typeof filterKeys)[number];
 
@@ -71,17 +73,19 @@ function WallPiece({
   return (
     <Link
       href={`/artwork/${work.slug}`}
-      className="group relative flex cursor-pointer flex-col outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      data-cursor="view"
+      className="group relative flex flex-col outline-none focus-visible:ring-2 focus-visible:ring-accent"
       draggable={false}
     >
       <div className="flex min-h-[12rem] flex-1 items-end justify-center sm:min-h-[14rem] lg:min-h-[16rem]">
-        <div
-          className="exhibition-panel relative overflow-hidden transition-shadow duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:shadow-[0_10px_28px_rgba(28,27,25,0.06)] motion-reduce:transition-none motion-reduce:group-hover:shadow-none"
+        <TiltCard
+          className="relative"
           style={{
             width: `${widthPct}%`,
             aspectRatio: `${work.imageWidth} / ${work.imageHeight}`,
           }}
         >
+        <div className="exhibition-panel relative h-full w-full overflow-hidden transition-shadow duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:shadow-[0_16px_36px_rgba(28,27,25,0.1)] motion-reduce:transition-none motion-reduce:group-hover:shadow-none">
           <div
             className={`artwork-skeleton absolute inset-0 transition-opacity duration-300 ease-out ${
               loaded ? "pointer-events-none opacity-0" : "opacity-100"
@@ -93,7 +97,7 @@ function WallPiece({
             alt={work.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className={`pointer-events-none object-contain transition-[transform,opacity,filter] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 exhibition-grade ${
+            className={`pointer-events-none object-contain transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100 exhibition-grade ${
               loaded ? "opacity-100" : "opacity-0"
             }`}
             loading={index < 3 ? "eager" : undefined}
@@ -103,6 +107,7 @@ function WallPiece({
           />
           {loaded ? <ScaleMarker work={work} /> : null}
         </div>
+        </TiltCard>
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <p className="font-display text-lg font-medium tracking-wide text-ink transition-colors duration-[350ms] group-hover:text-[#12110f] md:text-xl">
@@ -139,14 +144,29 @@ export function GalleryWall() {
   return (
     <div className="min-h-[100svh] bg-bg-bright">
       <div className="page-gutter border-b border-ink/10 pb-6 pt-28">
-        <Kicker>Spatial Gallery</Kicker>
-        <h1 className="mt-3 font-display text-4xl font-medium tracking-wide text-ink md:text-6xl">
-          On the wall
-        </h1>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted md:text-base">
-          Works arranged in rows of three — each piece sized to its real
-          dimensions so scale reads at a glance.
-        </p>
+        <motion.div
+          className="motion-reveal"
+          initial={reduceMotion ? false : "hidden"}
+          animate="show"
+          variants={staggerContainer}
+        >
+          <motion.div variants={staggerItem}>
+            <Kicker>Spatial Gallery</Kicker>
+          </motion.div>
+          <motion.h1
+            variants={staggerItem}
+            className="mt-3 font-display text-4xl font-medium tracking-wide text-ink md:text-6xl"
+          >
+            On the wall
+          </motion.h1>
+          <motion.p
+            variants={staggerItem}
+            className="mt-3 max-w-lg text-sm leading-relaxed text-muted md:text-base"
+          >
+            Works arranged in rows of three — each piece sized to its real
+            dimensions so scale reads at a glance.
+          </motion.p>
+        </motion.div>
 
         <div className="mt-8">
           <TextTabs

@@ -6,53 +6,54 @@ import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 const hierarchy = [
   {
     label: "Design Tokens",
-    detail: "컬러 · 타이포그래피 · 스페이싱 · 모션 커브",
+    detail: "Color · Typography · Spacing · Motion curves",
   },
   {
     label: "Foundation",
-    detail: "버튼 · 배지 · 아이콘",
+    detail: "Buttons · Tabs · Icons",
   },
   {
     label: "Gallery Modules",
-    detail: "작품 프레임 · 전시 벽 · 스포트라이트",
+    detail: "Artwork frames · Gallery wall · Lighting modes",
   },
   {
     label: "Page Views",
-    detail: "메인 홀 · Room A · 작품 상세 모달",
+    detail: "Home · Gallery wall · Artwork detail",
   },
 ] as const;
 
 const challenges = [
   {
-    problem: "Large Images",
+    problem: "WebGL on load",
     problemDetail:
-      "고해상도 작품이 DOM과 메모리를 과도하게 점유해 스크롤 성능 저하",
-    solution: "Virtualization",
+      "A full hall on first paint would compete with the rest of the page.",
+    solution: "Mount in view",
     solutionDetail:
-      "뷰포트 중심으로 작품 렌더링을 관리해 불필요한 DOM 및 렌더링 부담 감소",
+      "HallScene is dynamically imported and mounted after an IntersectionObserver sees the section.",
   },
   {
-    problem: "Animation",
+    problem: "Pointer zoom",
     problemDetail:
-      "오버레이 애니메이션으로 DOM 업데이트와 메인 스레드 작업 증가",
-    solution: "Canvas Rendering",
+      "Re-rendering the image on every pointer move would work the main thread.",
+    solution: "Transform + rAF",
     solutionDetail:
-      "반복 그래픽을 Canvas에서 렌더링해 DOM 업데이트 최소화",
+      "ZoomViewer sets transform-origin inside requestAnimationFrame and marks that layer with will-change.",
   },
   {
-    problem: "Scroll Performance",
-    problemDetail: "스크롤 중 transform 애니메이션으로 합성 비용 증가",
-    solution: "Layer Optimization",
+    problem: "Scroll on touch",
+    problemDetail:
+      "Inertial scrolling on every device fights the browser’s own touch scroll.",
+    solution: "Lenis, desktop only",
     solutionDetail:
-      "필요한 요소에 will-change: transform을 선택적으로 적용해 합성 최적화",
+      "Lenis runs for fine pointers on desktop. Touch and reduced motion keep native scroll.",
   },
 ] as const;
 
 const results = [
-  "60 FPS",
-  "Smooth Scroll",
-  "Optimized Rendering",
-  "Dynamic Theme",
+  "Hall in view",
+  "Pointer zoom",
+  "Three light modes",
+  "Reduced motion",
 ] as const;
 
 const tokenSwatches = [
@@ -167,7 +168,7 @@ export function DesignArchitecture() {
               Gallery Design Tokens
             </p>
             <p className="mt-2 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
-              AURA 갤러리 사이트에 적용된 컬러·타이포·모션 토큰입니다.
+              These swatches are the gallery product: a white field, ink, and a muted accent. This case study uses a separate dark set.
             </p>
             <div className="mt-5 grid grid-cols-4 gap-2.5">
               {tokenSwatches.map((swatch) => (
@@ -248,8 +249,8 @@ export function DesignArchitecture() {
                   Bright museum white
                 </p>
                 <p className="mt-2 max-w-[36ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
-                  순백의 벽, 부드러운 잉크, 절제된 액센트 — 방문객을 위한 전시
-                  경험 UI입니다.
+                  White walls, soft ink, and a restrained accent — exhibition UI
+                  made for visitors.
                 </p>
                 <div className="mt-4 flex gap-2">
                   <span className="h-6 w-6 border border-[var(--cs-line)] bg-white" />
@@ -320,9 +321,9 @@ export function DesignArchitecture() {
             Engineering Challenge
           </p>
           <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
-            고해상도 작품과 인터랙티브 애니메이션으로 인해 발생하는 렌더링
-            부담을 줄이기 위해 이미지 로딩, 그래픽 렌더링, 스크롤 합성 구조를
-            최적화했습니다.
+            The hall waits until it is near the viewport. Zoom follows the
+            pointer on a transform. Smooth scroll is limited to desktop
+            pointers. None of this was timed, so no frame rate is stated.
           </p>
 
           {/* Column headers — desktop */}
@@ -403,14 +404,13 @@ export function DesignArchitecture() {
 
           <div className="mt-8 max-w-[60ch] border-l border-[var(--cs-accent)] pl-5">
             <p className="font-sans text-[10px] tracking-[0.22em] text-[var(--cs-muted)] uppercase">
-              Design Token Theming
+              Shared tokens
             </p>
             <p className="mt-2 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
-              전시 컨셉에 따라 컬러, 타이포그래피, 모션을 전역적으로 변경할 수
-              있도록 Design Token 기반의 테마 시스템을 구축했습니다.
-              전통 미술부터 현대 미디어까지 다양한 전시 스타일을 하나의
-              컴포넌트 구조에서 대응할 수 있으며, 페이지 구조를 재작성하지
-              않고 토큰 교체만으로 테마를 전환할 수 있도록 설계했습니다.
+              Color, type, and easing live in CSS variables. The gallery and
+              this case study use different sets. There is no runtime switch
+              that rethemes an exhibition by swapping tokens. Day, night, and
+              spotlight are lighting modes inside the hall.
             </p>
           </div>
         </motion.div>
@@ -425,7 +425,7 @@ export function DesignArchitecture() {
           custom={8}
         >
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
-            Performance Result
+            What you can verify
           </p>
           <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 lg:gap-x-10">
             {results.map((result, i) => (

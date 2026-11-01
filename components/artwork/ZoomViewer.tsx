@@ -108,6 +108,7 @@ export function ZoomViewer({ work }: ZoomViewerProps) {
 
         <div
           ref={containerRef}
+          data-cursor={zoomed ? "zoom" : undefined}
           className={`relative mx-auto w-full max-w-3xl overflow-hidden bg-white shadow-[0_28px_64px_rgba(28,27,25,0.1)] outline-none ring-1 ring-ink/[0.06] focus-visible:ring-2 focus-visible:ring-accent ${
             zoomed ? "cursor-none" : "cursor-zoom-in"
           }`}
@@ -156,12 +157,10 @@ export function ZoomViewer({ work }: ZoomViewerProps) {
           {zoomed && (
             <div
               ref={lensRef}
-              className="pointer-events-none absolute size-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 shadow-[0_0_0_1px_rgba(28,27,25,0.15)] will-change-[left,top] md:size-36"
+              className="pointer-events-none absolute size-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80 bg-transparent shadow-[0_0_0_1px_rgba(28,27,25,0.2)] will-change-[left,top] md:size-36"
               style={{
                 left: `${originRef.current.x}%`,
                 top: `${originRef.current.y}%`,
-                background:
-                  "radial-gradient(circle, transparent 55%, rgba(18,17,15,0.08) 100%)",
               }}
               aria-hidden
             />

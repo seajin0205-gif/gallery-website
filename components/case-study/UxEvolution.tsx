@@ -24,21 +24,21 @@ const wireframes = [
     label: "Structure",
     detail: "Blocks · Flow · Rooms",
     description:
-      "작품 이미지나 스타일 없이, 화면을 블록으로 나눠 정보 구조와 관람 흐름을 먼저 정리",
+      "Blocks first, before any artwork or style, so structure and the viewing path are settled.",
   },
   {
     stage: "Mid-Fi",
     label: "Layout",
     detail: "Grid · Caption · Navigation",
     description:
-      "12컬럼 그리드 위에 여백과 간격을 맞추고, 캡션·내비게이션이 앉을 자리를 배치",
+      "Spacing and rhythm sit on a 12-column grid, and captions and navigation are given their place.",
   },
   {
     stage: "High-Fi",
     label: "Polish",
     detail: "Type · Light · Motion",
     description:
-      "타이포그래피, 조명, 모션을 입혀 최종 갤러리 인터페이스를 구축",
+      "Typography, light, and motion are applied to build the final gallery interface.",
   },
 ] as const;
 
@@ -285,9 +285,9 @@ export function UxEvolution() {
             Ideation &amp; Moodboard
           </p>
           <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
-            실제 미술관 평면도(White Cube)를 분석하고 가상 레이아웃을
-            스케치했습니다. 오프라인 박물관의 관람 리듬을 웹에 맞게
-            다시 썼습니다.
+            The collage uses the six works in this build, as color and material
+            references — not photographs from a site visit. The plan beside
+            them is a study for one 12 × 18 m room.
           </p>
 
           <div className="mt-8 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
@@ -364,6 +364,10 @@ export function UxEvolution() {
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
             Wireframe
           </p>
+          <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            Reconstructions for this case study, not exported frames. Blocks,
+            then a 12-column layout, then type and the project exterior.
+          </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
             {wireframes.map((wf, i) => (
               <div key={wf.stage} className="flex flex-col">
@@ -413,9 +417,11 @@ export function UxEvolution() {
           <p className="font-sans text-[10px] tracking-[0.24em] text-[var(--cs-muted)] uppercase">
             Responsive Design
           </p>
-          <p className="mt-3 max-w-[48ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
-            Figma Auto Layout과 컴포넌트 매트릭스로, 모바일·태블릿·데스크톱을
-            아우르는 하나의 반응형 그리드 시스템을 구성했습니다.
+          <p className="mt-3 max-w-[52ch] font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
+            The frames repeat one exterior image. They show crop, not layout.
+            In the build, the wall is one column, then two, then three. The
+            artwork page stacks the zoom above the catalog, and the hall adds
+            a touch pad below the desktop breakpoint.
           </p>
 
           <div className="mt-8 flex items-end justify-center gap-4 md:gap-8 lg:gap-12">

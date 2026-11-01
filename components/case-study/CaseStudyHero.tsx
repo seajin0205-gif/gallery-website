@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { LazyHallPreview } from "@/components/virtual-hall/LazyHallPreview";
 import { ease, heroFadeUp, useCaseStudyMotion } from "./motion";
 
 export function CaseStudyHero() {
@@ -10,27 +9,21 @@ export function CaseStudyHero() {
 
   return (
     <section className="relative h-[100svh] overflow-hidden bg-[var(--cs-bg)] text-[var(--cs-ink)]">
-      {/* Live hall — off-axis camera, sculptures as depth markers */}
       <motion.div
         className="absolute inset-0"
         initial={reduceMotion ? false : { scale: 1.04, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1.7, ease }}
       >
-        {/* Static fallback while WebGL mounts */}
         <Image
-          src="/virtual-hall-3d.png"
+          src="/case-study-hero.jpg"
           alt=""
           fill
           loading="eager"
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-[center_48%]"
+          className="object-cover object-center"
           aria-hidden
-        />
-        <LazyHallPreview
-          reduceMotion={reduceMotion}
-          className="absolute inset-0"
         />
       </motion.div>
 
@@ -83,8 +76,9 @@ export function CaseStudyHero() {
             animate="show"
             custom={3}
           >
-            실제 미술관의 공간 경험을 웹으로 재해석하고, 3D 공간과 인터랙션을
-            통해 작품을 감상하는 경험 자체를 디자인하고 구현했습니다.
+            A personal concept, not a client commission. A gallery wall, a
+            zoomed work, and a hall you can walk — designed and built in the
+            same pass.
           </motion.p>
         </div>
 

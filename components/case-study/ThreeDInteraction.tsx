@@ -208,8 +208,9 @@ export function ThreeDInteraction() {
             From Spatial Concept to Interactive Experience
           </motion.h2>
           <p className="mt-5 max-w-[58ch] font-sans text-[18px] leading-relaxed text-[#6b6862] md:text-[19px]">
-            구현 전에 카메라 이동, 내비게이션, 작품 포커스 상태를 정의하며
-            3D 전시 경험을 공간 인터랙션 컨셉으로 설계
+            Before building, these frames defined camera movement and focus.
+            They are studies. The shipped hall is on each artwork page: hold
+            to walk, drag to look.
           </p>
         </motion.header>
 
@@ -262,8 +263,8 @@ export function ThreeDInteraction() {
               User Input → Camera Movement → Spatial Transition
             </p>
             <p className="mt-3 font-sans text-[17px] leading-relaxed text-[#6b6862] md:text-[18px]">
-              스크롤과 포인터 움직임이 카메라를 전시장으로 이끌며, 실제로 공간을
-              걷는 듯한 이동감을 만듦
+              In the study, scroll and pointer stood in for walking. In the
+              build, you hold to walk and drag to look.
             </p>
           </div>
         </motion.div>
@@ -312,7 +313,8 @@ export function ThreeDInteraction() {
               Default → Hover → Focus
             </p>
             <p className="mt-3 font-sans text-[17px] leading-relaxed text-[#6b6862] md:text-[18px]">
-              포인터 인터랙션으로 시선이 공간 전체에서 개별 작품으로 이동
+              The study moves attention onto one work. In the build, selecting
+              a piece opens its title and a link to the detail page.
             </p>
           </div>
         </motion.div>
@@ -355,8 +357,8 @@ export function ThreeDInteraction() {
               Entrance → Explore → Artwork Focus
             </p>
             <p className="mx-auto mt-4 max-w-[56ch] text-center font-sans text-[17px] leading-relaxed text-[#6b6862] md:text-[18px]">
-              공간 이동과 작품 인터랙션이 하나의 연속된 경험으로 이어지도록
-              프로토타입에서 정의
+              The prototype treats entrance, exploration, and focus as one
+              sequence. That sequence is what the hall implements.
             </p>
           </div>
         </motion.div>

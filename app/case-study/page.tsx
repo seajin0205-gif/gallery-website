@@ -4,12 +4,12 @@ import { CaseStudy } from "@/components/case-study/CaseStudy";
 export const metadata: Metadata = {
   title: "Case Study — Aura Gallery",
   description:
-    "웹 인터랙션과 정교한 디자인 시스템으로, 실제 미술관의 공간적 몰입을 온라인에서 재현한 갤러리 플랫폼입니다.",
+    "A personal concept project: a gallery wall, a pointer zoom, and a walkable 3D hall, designed and built in Next.js.",
 };
 
 export default function CaseStudyPage() {
   return (
-    <main className="case-study-shell min-h-svh" lang="ko">
+    <main className="case-study-shell min-h-svh" lang="en">
       <CaseStudy />
     </main>
   );

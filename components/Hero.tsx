@@ -1,10 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { motion, useMotionValue } from "framer-motion";
 import { brand } from "@/lib/brand";
-import { getFeaturedArtwork } from "@/data/artworks";
+import { artworks, getFeaturedArtwork } from "@/data/artworks";
 import { CtaLink } from "@/components/CtaLink";
+import { EntranceTransition } from "@/components/entrance/EntranceTransition";
+import { HeroStage } from "@/components/hero/HeroStage";
+import {
+  staggerContainer,
+  staggerItem,
+} from "@/components/motion/Reveal";
+import { useLenis } from "@/components/motion/SmoothScroll";
 
 const LOAD_MS = 2000;
 const HOLD_MS = 320;
@@ -93,12 +101,25 @@ function IntroGauge() {
 
 export function Hero() {
   const featured = getFeaturedArtwork();
+  const hall = useMemo(
+    () =>
+      artworks.filter(
+        (work) => work.slug !== featured.slug && work.kind === "painting",
+      ),
+    [featured.slug],
+  );
+  const router = useRouter();
   const overlayRef = useRef<HTMLDivElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
+  const scrollTilt = useMotionValue(0);
+  const scrollFade = useMotionValue(1);
+  const scrollScale = useMotionValue(1);
+  const enteringLock = useRef(false);
   const [veilGone, setVeilGone] = useState(false);
   const [veilFading, setVeilFading] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const lenis = useLenis();
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -132,9 +153,57 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!veilGone) return;
+    if (!veilGone || entering) return;
     document.body.style.overflow = "";
-  }, [veilGone]);
+  }, [veilGone, entering]);
+
+  useEffect(() => {
+    const sources = [featured.image, ...hall.map((work) => work.image)];
+    for (const src of sources) {
+      const image = new window.Image();
+      image.src = src;
+    }
+  }, [featured.image, hall]);
+
+  const finishEntrance = useCallback(() => {
+    router.push("/gallery");
+  }, [router]);
+
+  const onEnter = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0 ||
+      reduceMotion
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (enteringLock.current) return;
+    enteringLock.current = true;
+    setEntering(true);
+  };
+
+  useEffect(() => {
+    if (!entering) return;
+    lenis?.stop();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+      lenis?.start();
+    };
+  }, [entering, lenis]);
+
+  useEffect(() => {
+    if (!lenis || reduceMotion || veilGone) return;
+    lenis.stop();
+    return () => {
+      lenis.start();
+    };
+  }, [lenis, reduceMotion, veilGone]);
 
   useEffect(() => {
     const update = () => {
@@ -146,11 +215,16 @@ export function Hero() {
         overlayRef.current.style.opacity = String(0.38 - progress * 0.28);
       }
 
-      if (mediaRef.current && !reduceMotion) {
-        const scale = 1.06 - progress * 0.04;
-        const translateY = progress * 2.5;
-        mediaRef.current.style.transform = `scale(${scale}) translate3d(0, ${translateY}%, 0)`;
+      if (reduceMotion) {
+        scrollTilt.set(0);
+        scrollFade.set(1);
+        scrollScale.set(1);
+        return;
       }
+
+      scrollTilt.set(progress * 35);
+      scrollFade.set(1 - progress * 0.28);
+      scrollScale.set(1 - progress * 0.06);
     };
 
     const onScroll = () => {
@@ -161,15 +235,17 @@ export function Hero() {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    const unsubscribe = lenis?.on("scroll", onScroll);
 
     return () => {
+      unsubscribe?.();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frameRef.current !== null) {
         window.cancelAnimationFrame(frameRef.current);
       }
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, lenis, scrollFade, scrollScale, scrollTilt]);
 
   return (
     <section className="relative h-[165vh]">
@@ -187,22 +263,15 @@ export function Hero() {
       ) : null}
 
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#12110f]">
-        {/* Full-bleed painting */}
-        <div
-          ref={mediaRef}
-          className="absolute inset-0 will-change-transform"
-          style={{ transform: "scale(1.06)" }}
-        >
-          <Image
-            src={featured.image}
-            alt={featured.title}
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-        </div>
+        <HeroStage
+          src={featured.image}
+          alt={featured.title}
+          play={reduceMotion || veilFading || veilGone}
+          reduceMotion={reduceMotion}
+          scrollTilt={scrollTilt}
+          scrollFade={scrollFade}
+          scrollScale={scrollScale}
+        />
 
         {/* Scroll readability wash */}
         <div
@@ -212,30 +281,47 @@ export function Hero() {
           aria-hidden
         />
 
-        <div
-          className={`relative z-10 flex h-full flex-col justify-end pb-16 pt-28 md:pb-20 ${
-            reduceMotion ? "hero-copy-instant" : "hero-copy-after-intro"
-          }`}
-        >
-          <div className="page-gutter">
-            <p className="hero-rise font-display text-[clamp(3.25rem,12vw,9rem)] font-normal leading-[0.9] tracking-[-0.01em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)]">
+        <div className="relative z-10 flex h-full flex-col justify-end pb-16 pt-28 md:pb-20">
+          <motion.div
+            className="page-gutter motion-reveal"
+            initial={reduceMotion ? false : "hidden"}
+            animate={reduceMotion || veilFading ? "show" : "hidden"}
+            variants={staggerContainer}
+          >
+            <motion.p
+              variants={staggerItem}
+              className="font-display text-[clamp(3.25rem,12vw,9rem)] font-normal leading-[0.9] tracking-[-0.01em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)]"
+            >
               {brand.name}
-            </p>
+            </motion.p>
 
-            <div className="mt-8 flex max-w-xl flex-col gap-5 md:mt-10">
-              <h1 className="hero-rise hero-rise-delay-1 font-display text-2xl font-normal leading-snug tracking-[0.01em] text-white/95 md:text-3xl">
-                {brand.tagline}
-              </h1>
-              <p className="hero-rise hero-rise-delay-2 max-w-md text-sm leading-relaxed text-white/80 md:text-[0.95rem] md:leading-[1.65]">
-                {brand.description}
-              </p>
-              <div className="hero-rise hero-rise-delay-3 pt-2">
-                <CtaLink href="/gallery">{brand.cta}</CtaLink>
-              </div>
-            </div>
-          </div>
+            <motion.h1
+              variants={staggerItem}
+              className="mt-8 max-w-xl font-display text-2xl font-normal leading-snug tracking-[0.01em] text-white/95 md:mt-10 md:text-3xl"
+            >
+              {brand.tagline}
+            </motion.h1>
+            <motion.p
+              variants={staggerItem}
+              className="mt-5 max-w-md text-sm leading-relaxed text-white/80 md:text-[0.95rem] md:leading-[1.65]"
+            >
+              {brand.description}
+            </motion.p>
+            <motion.div variants={staggerItem} className="mt-5 pt-2">
+              <CtaLink href="/gallery" onClick={onEnter}>
+                {brand.cta}
+              </CtaLink>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
+      {entering ? (
+        <EntranceTransition
+          featured={featured}
+          hall={hall}
+          onComplete={finishEntrance}
+        />
+      ) : null}
     </section>
   );
 }

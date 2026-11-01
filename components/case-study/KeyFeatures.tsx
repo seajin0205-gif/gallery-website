@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import Image from "next/image";
+import Link from "next/link";
 import {
   useCallback,
   useLayoutEffect,
@@ -9,7 +9,7 @@ import {
 } from "react";
 import { motion } from "framer-motion";
 import { FloorPlan } from "@/components/virtual-hall/FloorPlan";
-import { LazyHallPreview } from "@/components/virtual-hall/LazyHallPreview";
+import { FeatureAutoplay, FeatureZoomDemo } from "./FeatureDemos";
 import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 type Overlay = {
@@ -21,64 +21,41 @@ type Overlay = {
 type FeaturePanel = {
   index: string;
   title: string;
+  status: string;
   overlays: Overlay[];
   image?: string;
   imageAlt?: string;
   objectPosition?: string;
-  visual?: "image" | "floor-plan" | "hall-preview";
+  visual?: "image" | "floor-plan" | "zoom";
   tone?: "dark" | "light";
 };
 
 const features: FeaturePanel[] = [
   {
     index: "01",
-    title: "3D / Depth-based Exhibition Space",
-    visual: "hall-preview",
-    tone: "dark",
-    image: "/virtual-hall-3d.png",
-    imageAlt:
-      "Aura Gallery 3D virtual hall — first-person view of artworks and sculptures in space",
+    title: "Dynamic Artwork Viewer",
+    status: "Live",
+    visual: "zoom",
+    tone: "light",
     overlays: [
       {
-        title: "Z-axis Navigation",
+        title: "High-Resolution Inspection",
         detail:
-          "줌과 팬으로 작품 간 깊이를 전환합니다. 시선과 스크롤이 공간을 이동합니다.",
-        anchor: "top-[14%] left-[6%] md:left-[8%] max-w-[280px]",
+          "Click the work, then move the pointer. The image scales from that point with a transform.",
+        anchor: "",
       },
       {
-        title: "Lighting & Shadow",
+        title: "This demo is the zoom",
         detail:
-          "가상 스포트라이트가 커서에 반응합니다. 빛이 시선을 따릅니다.",
-        anchor: "bottom-[14%] right-[6%] md:right-[8%] max-w-[260px]",
+          "Selecting a work inside the hall is on the artwork page. An audio guide is not in this build.",
+        anchor: "",
       },
     ],
   },
   {
     index: "02",
-    title: "Dynamic Artwork Viewer",
-    visual: "image",
-    tone: "dark",
-    image: "/violet-impasto.png",
-    imageAlt: "Close inspection of Violet Impasto canvas texture",
-    objectPosition: "object-[center_40%]",
-    overlays: [
-      {
-        title: "High-Resolution Inspection",
-        detail:
-          "벽을 떠나지 않고도 질감과 붓질을 손실 없이 확대해 살펴봅니다.",
-        anchor: "top-[14%] right-[6%] md:right-[8%] max-w-[280px]",
-      },
-      {
-        title: "Contextual Audio & Guide",
-        detail:
-          "앰비언트 사운드와 큐레이션 노트가 관람 경로를 따라갑니다.",
-        anchor: "bottom-[14%] left-[6%] md:left-[8%] max-w-[280px]",
-      },
-    ],
-  },
-  {
-    index: "03",
-    title: "Interactive Spatial Map",
+    title: "Spatial Plan",
+    status: "Diagram",
     visual: "floor-plan",
     tone: "dark",
     overlays: [],
@@ -90,14 +67,14 @@ const floorPlanCallouts = [
     id: "here",
     title: "You Are Here",
     detail:
-      "전시장 평면도에 실시간 위치를 표시해, 홀에서 어디에 서 있는지 알 수 있습니다.",
+      "The drawing marks where the current work hangs. On this page it is pinned to Violet Impasto. It does not follow the camera.",
     side: "left" as const,
   },
   {
     id: "nav",
-    title: "Instant Navigation",
+    title: "Drawing only",
     detail:
-      "미니맵에서 방이나 작품을 탭하면 해당 공간으로 바로 이동합니다.",
+      "A measured plan of the 12 × 18 m hall. It does not move you. Walking stays in the 3D hall.",
     side: "right" as const,
   },
 ] as const;
@@ -329,12 +306,48 @@ export function KeyFeatures() {
           >
             Interaction that feels like walking a museum floor
           </motion.h2>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-3 border border-[var(--cs-line-strong)] px-6 py-3 font-sans text-[11px] tracking-[0.2em] text-[var(--cs-ink)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:bg-[var(--cs-ink)] hover:text-[var(--cs-bg)]"
+            >
+              Live gallery
+            </Link>
+            <Link
+              href="/artwork/violet-impasto#virtual-hall"
+              className="inline-flex items-center gap-3 border border-[var(--cs-line)] px-6 py-3 font-sans text-[11px] tracking-[0.2em] text-[var(--cs-muted)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:text-[var(--cs-ink)]"
+            >
+              Hall and zoom
+            </Link>
+          </div>
         </motion.header>
 
         <div className="col-span-4 mt-12 flex flex-col gap-10 md:col-span-8 md:mt-16 md:gap-12 lg:col-span-12 lg:gap-14">
-          {features.map((feature, fi) => {
-            const isLight = feature.tone === "light";
+          <motion.article
+            className="relative"
+            variants={fadeUp}
+            initial={reduceMotion ? false : "hidden"}
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+          >
+            <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <p className="font-sans text-[11px] tracking-[0.22em] text-[var(--cs-muted)] uppercase">
+                Autoplay
+              </p>
+              <h3 className="font-display text-[1.25rem] tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.4rem]">
+                A walk around the six works
+              </h3>
+            </div>
+            <div className="relative aspect-[16/10] overflow-hidden bg-[var(--cs-bg)] md:aspect-[16/9]">
+              <FeatureAutoplay reduceMotion={reduceMotion} />
+            </div>
+            <p className="mt-4 max-w-[62ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
+              The view walks the floor at a slow pace, the way a hold moves you
+              through the hall, and stops in front of each work.
+            </p>
+          </motion.article>
 
+          {features.map((feature, fi) => {
             return (
               <motion.article
                 key={feature.index}
@@ -347,7 +360,7 @@ export function KeyFeatures() {
               >
                 <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <p className="font-sans text-[11px] tracking-[0.22em] text-[var(--cs-muted)] uppercase">
-                    Feature {feature.index}
+                    Feature {feature.index} · {feature.status}
                   </p>
                   <h3 className="font-display text-[1.25rem] tracking-[-0.01em] text-[var(--cs-ink)] md:text-[1.4rem]">
                     {feature.title}
@@ -358,8 +371,8 @@ export function KeyFeatures() {
                   className={`relative ${
                     feature.visual === "floor-plan"
                       ? "min-h-[min(72vh,720px)] overflow-visible bg-[var(--cs-section)] md:min-h-[560px]"
-                      : isLight
-                        ? "min-h-[min(72vh,720px)] overflow-hidden border border-[var(--cs-line)] bg-[var(--cs-product)] md:min-h-[560px]"
+                      : feature.visual === "zoom"
+                        ? "overflow-hidden border border-[var(--cs-line)]"
                         : "aspect-[16/10] overflow-hidden bg-[var(--cs-bg)] md:aspect-[16/9]"
                   }`}
                 >
@@ -367,140 +380,36 @@ export function KeyFeatures() {
                     <div className="relative z-0 flex h-full items-center justify-center overflow-visible px-4 py-10 md:px-6 md:py-12 lg:px-10">
                       <FloorPlanDiagram reduceMotion={reduceMotion} />
                     </div>
-                  ) : feature.visual === "hall-preview" ? (
-                    <div className="absolute inset-0">
-                      {feature.image ? (
-                        <Image
-                          src={feature.image}
-                          alt={feature.imageAlt ?? ""}
-                          fill
-                          sizes="(max-width: 1280px) 100vw, 1600px"
-                          loading="eager"
-                          className="object-cover object-[center_48%]"
-                          aria-hidden
-                        />
-                      ) : null}
-                      <LazyHallPreview
-                        reduceMotion={reduceMotion}
-                        className="absolute inset-0"
-                      />
-                    </div>
-                  ) : feature.image ? (
-                    <Image
-                      src={feature.image}
-                      alt={feature.imageAlt ?? ""}
-                      fill
-                      sizes="(max-width: 1280px) 100vw, 1600px"
-                      className={`object-cover ${feature.objectPosition ?? "object-center"}`}
-                    />
-                  ) : null}
-
-                  {!isLight && feature.visual !== "floor-plan" ? (
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--cs-bg)]/55 via-[var(--cs-bg)]/10 to-[var(--cs-bg)]/25"
-                    />
-                  ) : isLight ? (
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-[#1c1b19]/[0.06]"
-                    />
-                  ) : null}
-
-                  {feature.visual !== "floor-plan" ? (
-                    <div
-                      aria-hidden
-                      className={`pointer-events-none absolute inset-[10%] border md:inset-[12%] ${
-                        isLight ? "border-[#1c1b19]/12" : "border-white/15"
-                      }`}
-                    >
-                      <span
-                        className={`absolute -top-px -left-px h-4 w-4 border-t border-l ${
-                          isLight ? "border-[#1c1b19]/45" : "border-white/70"
-                        }`}
-                      />
-                      <span
-                        className={`absolute -top-px -right-px h-4 w-4 border-t border-r ${
-                          isLight ? "border-[#1c1b19]/45" : "border-white/70"
-                        }`}
-                      />
-                      <span
-                        className={`absolute -bottom-px -left-px h-4 w-4 border-b border-l ${
-                          isLight ? "border-[#1c1b19]/45" : "border-white/70"
-                        }`}
-                      />
-                      <span
-                        className={`absolute -right-px -bottom-px h-4 w-4 border-r border-b ${
-                          isLight ? "border-[#1c1b19]/45" : "border-white/70"
-                        }`}
-                      />
-                    </div>
-                  ) : null}
-
-                  {feature.overlays.map((overlay, oi) => (
-                    <motion.div
-                      key={overlay.title}
-                      className={`absolute z-10 ${overlay.anchor} border px-4 py-3.5 backdrop-blur-[6px] md:px-5 md:py-4 ${
-                        isLight
-                          ? "border-[#1c1b19]/12 bg-white/92 text-[#1c1b19]"
-                          : "border-white/25 bg-[var(--cs-bg)]/72"
-                      }`}
-                      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{
-                        delay: 0.25 + oi * 0.15,
-                        duration: 0.7,
-                        ease,
-                      }}
-                    >
-                      <p
-                        className={`font-sans text-[9px] tracking-[0.22em] uppercase ${
-                          isLight ? "text-[#6b6862]" : "text-white/55"
-                        }`}
-                      >
-                        {overlay.title}
-                      </p>
-                      <p
-                        className={`mt-2 font-sans text-[14px] leading-relaxed md:text-[15px] ${
-                          isLight ? "text-[#1c1b19]/85" : "text-white/90"
-                        }`}
-                      >
-                        {overlay.detail}
-                      </p>
-                    </motion.div>
-                  ))}
-
-                  {feature.index === "01" ? (
-                    <motion.div
-                      aria-hidden
-                      className="pointer-events-none absolute top-[42%] left-[12%] z-10 hidden font-sans text-[10px] tracking-[0.16em] text-white/50 uppercase md:block"
-                      initial={reduceMotion ? false : { opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.55, duration: 0.6 }}
-                    >
-                      depth 3.2m · gaze x 0.42
-                    </motion.div>
-                  ) : null}
-
-                  {feature.index === "02" ? (
-                    <motion.div
-                      aria-hidden
-                      className="pointer-events-none absolute top-[38%] left-[48%] z-10 h-[22%] w-[18%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/50"
-                      initial={
-                        reduceMotion ? false : { opacity: 0, scale: 0.85 }
-                      }
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.45, duration: 0.8, ease }}
-                      style={{
-                        boxShadow:
-                          "0 0 0 9999px rgba(18, 17, 15, 0.28), inset 0 0 24px rgba(255,255,255,0.08)",
-                      }}
-                    />
+                  ) : feature.visual === "zoom" ? (
+                    <FeatureZoomDemo />
                   ) : null}
                 </div>
+
+                {feature.visual === "zoom" ? (
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {feature.overlays.map((overlay, oi) => (
+                      <motion.div
+                        key={overlay.title}
+                        className="border border-[var(--cs-line)] bg-[var(--cs-surface)] px-5 py-4"
+                        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{
+                          delay: 0.15 + oi * 0.1,
+                          duration: 0.7,
+                          ease,
+                        }}
+                      >
+                        <p className="font-sans text-[9px] tracking-[0.22em] text-[var(--cs-muted)] uppercase">
+                          {overlay.title}
+                        </p>
+                        <p className="mt-2 font-sans text-[14px] leading-relaxed text-[var(--cs-ink)]/85 md:text-[15px]">
+                          {overlay.detail}
+                        </p>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : null}
               </motion.article>
             );
           })}

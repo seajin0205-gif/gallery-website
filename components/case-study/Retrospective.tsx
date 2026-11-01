@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
@@ -17,25 +18,25 @@ const engineeringLens = [
 
 const learnings = [
   {
-    title: "Canvas Optimization",
+    title: "Deferred hall",
     detail:
-      "안정적인 60fps 공간 경험을 위해 Canvas와 3D 그래픽 렌더링을 최적화했습니다.",
+      "The hall is code-split and mounted when its section nears the viewport, so the rest of the page does not wait on WebGL.",
     featured: true,
   },
   {
     title: "Micro Interaction",
     detail:
-      "장식이 아닌 의도된 움직임이 되도록, UX 중심의 마이크로 인터랙션을 다듬었습니다.",
+      "Zoom follows the pointer with a transform. prefers-reduced-motion turns off smooth scroll and the motion on this page.",
   },
   {
-    title: "Design System",
+    title: "Design Tokens",
     detail:
-      "파운데이션부터 페이지 뷰까지 시각 언어가 일관되도록 토큰 기반 테마를 설계했습니다.",
+      "The white gallery and this dark study share a token pattern. There is no switcher that rethemes an exhibition at runtime.",
   },
   {
-    title: "Front-end Development",
+    title: "What shipped",
     detail:
-      "고해상도 디자인 의도를 견고한 React 아키텍처로 옮기는 구조적 사고를 쌓았습니다.",
+      "The wall, the zoom, the hall with three light modes, and the floor-plan drawing are components a client can open.",
   },
 ] as const;
 
@@ -64,7 +65,7 @@ export function Retrospective() {
             06.
           </p>
           <p className="mt-1 font-sans text-[11px] tracking-[0.26em] text-[var(--cs-muted)] uppercase">
-            Retrospective &amp; Impact
+            Retrospective
           </p>
           <motion.div
             className="mt-4 h-px origin-left bg-[var(--cs-line-strong)]"
@@ -212,8 +213,8 @@ export function Retrospective() {
           </div>
 
           <p className="mx-auto mt-8 max-w-[48ch] text-center font-sans text-[16px] leading-relaxed text-[var(--cs-muted)]">
-            디자인과 개발 사이의 간극을 메웠습니다. 디자이너의 시각적 직관과
-            프론트엔드 엔지니어의 구조적 사고를 연결했습니다.
+            Design and engineering were one pass. Lighting, zoom, and the wall
+            were interface decisions, then React components.
           </p>
         </motion.div>
 
@@ -302,15 +303,27 @@ export function Retrospective() {
               creative ideas into production-ready digital experiences.”
             </span>
           </blockquote>
-          <p className="mt-6 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)] md:text-[16px]">
-            <span className="block sm:whitespace-nowrap">
-              Canvas·3D 렌더링 최적화와 UX 중심 마이크로 인터랙션을 구현하며,
-            </span>
-            <span className="block sm:whitespace-nowrap">
-              디자인 의도가 프로덕션 코드에서도 일관되게 유지되도록 설계하는 방법을
-              익혔습니다.
-            </span>
+          <p className="mt-6 max-w-[52ch] font-sans text-[15px] leading-relaxed text-[var(--cs-muted)] md:text-[16px]">
+            Shipped and open to try: the gallery wall, pointer zoom, and a hall
+            with day, night, and spotlight. The floor plan is a drawing, not a
+            control. Not in this build: an audio guide, minimap teleport, a
+            runtime theme switch, and any measured frame rate. The inquiry
+            form is interface only — it does not send.
           </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-3 border border-[var(--cs-line-strong)] px-7 py-3.5 font-sans text-[12px] tracking-[0.2em] text-[var(--cs-ink)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:bg-[var(--cs-ink)] hover:text-[var(--cs-bg)]"
+            >
+              View live gallery
+            </Link>
+            <Link
+              href="/artwork/violet-impasto#virtual-hall"
+              className="inline-flex items-center gap-3 border border-[var(--cs-line)] px-7 py-3.5 font-sans text-[12px] tracking-[0.2em] text-[var(--cs-muted)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:text-[var(--cs-ink)]"
+            >
+              Open the hall
+            </Link>
+          </div>
         </motion.div>
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { Magnetic } from "@/components/motion/Magnetic";
 import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 
 const meta = [
@@ -13,7 +14,7 @@ const meta = [
           Aura Gallery
         </p>
         <p className="mt-1.5 font-sans text-[15px] leading-relaxed text-[var(--cs-muted)]">
-          인터랙티브 디지털 갤러리
+          Personal concept · not client work
         </p>
       </>
     ),
@@ -24,7 +25,7 @@ const meta = [
       <ul className="space-y-1 font-sans text-[15px] leading-relaxed text-[var(--cs-ink)]">
         <li>Design Engineer</li>
         <li className="text-[var(--cs-muted)]">
-          기획, UI/UX 디자인, 프론트엔드 개발 100%
+          Solo — concept, UI/UX, and frontend
         </li>
       </ul>
     ),
@@ -33,9 +34,7 @@ const meta = [
     label: "Duration",
     body: (
       <p className="font-sans text-[15px] leading-relaxed tracking-[0.04em] text-[var(--cs-ink)]">
-        2026.08
-        <br />
-        3 week
+        August 2026 · 3 Weeks
       </p>
     ),
   },
@@ -43,7 +42,7 @@ const meta = [
     label: "Tech Stack",
     body: (
       <p className="max-w-[28ch] font-sans text-[15px] leading-relaxed text-[var(--cs-ink)]">
-        Figma, Next.js, React, TypeScript, Three.js, Framer Motion, Tailwind CSS
+        Figma, Next.js, React, TypeScript, Three.js, Framer Motion, Tailwind CSS, Lenis
       </p>
     ),
   },
@@ -51,7 +50,7 @@ const meta = [
     label: "Key Output",
     body: (
       <p className="max-w-[30ch] font-sans text-[15px] leading-relaxed text-[var(--cs-ink)]">
-        공간 몰입과 디자인 시스템에 초점을 둔 인터랙티브 웹 갤러리
+        Gallery wall, artwork zoom, walkable hall, spatial plan, and this case study
       </p>
     ),
   },
@@ -102,12 +101,9 @@ export function ProjectOverview() {
           viewport={{ once: true, amount: 0.3 }}
           custom={1}
         >
-          <h2 className="max-w-[36ch] origin-left font-noto text-[clamp(1.55rem,2.4vw,2.35rem)] leading-[1.5] font-medium tracking-[-0.015em] text-[var(--cs-ink)] [transform:scaleY(1.08)]">
-            웹 인터랙션과 정교한 디자인 시스템으로,
-            <br />
-            실제 미술관의 공간적 몰입을 온라인에서
-            <br />
-            <span className="whitespace-nowrap">재현한 갤러리 플랫폼입니다.</span>
+          <h2 className="max-w-[28ch] font-display text-[clamp(1.55rem,2.4vw,2.35rem)] leading-[1.25] font-medium tracking-[-0.015em] text-[var(--cs-ink)]">
+            A personal concept for viewing art in space: a wall, a zoomed
+            detail, and a hall you can walk.
           </h2>
         </motion.div>
 
@@ -145,18 +141,28 @@ export function ProjectOverview() {
           viewport={{ once: true, amount: 0.5 }}
           custom={7}
         >
-          <Link
-            href="/gallery"
-            className="group inline-flex items-center gap-3 border border-[var(--cs-line-strong)] px-7 py-3.5 font-sans text-[12px] tracking-[0.2em] text-[var(--cs-ink)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:bg-[var(--cs-ink)] hover:text-[var(--cs-bg)]"
-          >
-            View Prototype
-            <span
-              aria-hidden
-              className="transition-transform duration-300 group-hover:translate-x-1"
+          <div className="flex flex-wrap items-center gap-3">
+            <Magnetic strength={0.22}>
+              <Link
+                href="/gallery"
+                className="group inline-flex items-center gap-3 border border-[var(--cs-line-strong)] px-7 py-3.5 font-sans text-[12px] tracking-[0.2em] text-[var(--cs-ink)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:bg-[var(--cs-ink)] hover:text-[var(--cs-bg)]"
+              >
+                View live gallery
+                <span
+                  aria-hidden
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </Link>
+            </Magnetic>
+            <Link
+              href="/artwork/violet-impasto#virtual-hall"
+              className="inline-flex items-center gap-3 border border-[var(--cs-line)] px-7 py-3.5 font-sans text-[12px] tracking-[0.2em] text-[var(--cs-muted)] uppercase transition-colors duration-300 hover:border-[var(--cs-ink)] hover:text-[var(--cs-ink)]"
             >
-              →
-            </span>
-          </Link>
+              Open the hall
+            </Link>
+          </div>
         </motion.div>
       </div>
     </section>
