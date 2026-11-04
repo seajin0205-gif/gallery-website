@@ -9,7 +9,7 @@ A spatial gallery website that presents paintings and sculpture at walking pace 
 | `/` | Lobby / gallery exterior |
 | `/gallery` | Spatial exhibition wall |
 | `/artwork/[slug]` | Catalog, zoom viewer, virtual wall, walkable 3D hall |
-| `/case-study` | Design case study (Korean) |
+| `/case-study` | Design case study (English) |
 
 ## Stack
 
@@ -41,10 +41,14 @@ components/               lobby, gallery wall, shared chrome
                            Kicker, TextTabs, CtaLink, ArtworkSection)
 components/artwork/       artwork page (ZoomViewer, WallPreview,
                           ExhibitionAbout, InquiryForm)
+components/entrance/      home intro transition
+components/hero/          home stage
+components/motion/        scroll, cursor, reveal, magnetic, tilt
 components/virtual-hall/  walkable 3D hall (VirtualHall, HallScene,
                           HallContents, HallPreview, HallLights)
 components/case-study/    design case study
 data/artworks.ts          exhibition catalog
+lib/                      brand copy, pointer check, three.js compat
 public/                   artwork images, named by slug
 public/virtual-wall/      wall / room photographs
 ```

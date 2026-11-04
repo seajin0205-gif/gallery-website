@@ -15,7 +15,6 @@ import { ease, fadeUp, useCaseStudyMotion } from "./motion";
 type Overlay = {
   title: string;
   detail: string;
-  anchor: string;
 };
 
 type FeaturePanel = {
@@ -23,11 +22,7 @@ type FeaturePanel = {
   title: string;
   status: string;
   overlays: Overlay[];
-  image?: string;
-  imageAlt?: string;
-  objectPosition?: string;
-  visual?: "image" | "floor-plan" | "zoom";
-  tone?: "dark" | "light";
+  visual?: "floor-plan" | "zoom";
 };
 
 const features: FeaturePanel[] = [
@@ -36,19 +31,16 @@ const features: FeaturePanel[] = [
     title: "Dynamic Artwork Viewer",
     status: "Live",
     visual: "zoom",
-    tone: "light",
     overlays: [
       {
         title: "High-Resolution Inspection",
         detail:
           "Click the work, then move the pointer. The image scales from that point with a transform.",
-        anchor: "",
       },
       {
         title: "This demo is the zoom",
         detail:
           "Selecting a work inside the hall is on the artwork page. An audio guide is not in this build.",
-        anchor: "",
       },
     ],
   },
@@ -57,7 +49,6 @@ const features: FeaturePanel[] = [
     title: "Spatial Plan",
     status: "Diagram",
     visual: "floor-plan",
-    tone: "dark",
     overlays: [],
   },
 ];

@@ -26,6 +26,7 @@ type PlayerControlsProps = {
 
 const HALF_W = ROOM.width / 2 - PLAYER_RADIUS - 0.15;
 const HALF_D = ROOM.depth / 2 - PLAYER_RADIUS - 0.15;
+const STOP = new THREE.Vector3();
 
 /** Keep the camera out of pedestal / sculpture volumes (near-plane clip). */
 const PEDESTALS = PLACEMENTS.filter((p) => {
@@ -173,10 +174,7 @@ export function PlayerControls({
         1 - Math.exp(-12 * dt),
       );
     } else {
-      velocity.current.lerp(
-        new THREE.Vector3(0, 0, 0),
-        1 - Math.exp(-14 * dt),
-      );
+      velocity.current.lerp(STOP, 1 - Math.exp(-14 * dt));
     }
 
     camera.position.x += velocity.current.x * dt;

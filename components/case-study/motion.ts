@@ -13,7 +13,7 @@ export const fadeUp = {
   }),
 };
 
-/** Later stagger so copy rises after the live hall has a frame on screen */
+/** Later stagger so the hero copy rises after the painting is on screen */
 export const heroFadeUp = {
   hidden: { opacity: 0, y: 28 },
   show: (i: number) => ({

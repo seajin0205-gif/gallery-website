@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import {
   Gowun_Batang,
-  Hahmlet,
   Newsreader,
   Noto_Sans_KR,
   Source_Sans_3,
@@ -40,14 +39,6 @@ const notoSansKr = Noto_Sans_KR({
   display: "swap",
 });
 
-/** Contemporary Hangul serif — case-study statement lines */
-const hahmlet = Hahmlet({
-  variable: "--font-hahmlet",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: `${brand.name} — Gallery`,
   description: brand.description,
@@ -61,7 +52,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${sourceSans.variable} ${gowunBatang.variable} ${notoSansKr.variable} ${hahmlet.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${sourceSans.variable} ${gowunBatang.variable} ${notoSansKr.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans text-ink">
         <MotionRoot>{children}</MotionRoot>

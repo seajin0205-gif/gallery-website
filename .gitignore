@@ -45,3 +45,8 @@ next-env.d.ts
 *.diamond-bak
 *.tmp
 tmp-*.png
+
+# windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
