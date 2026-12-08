@@ -7,6 +7,7 @@ import { artworks, formatDimensions, getArtworkBySlug } from "@/data/artworks";
 import { ArtworkSection } from "@/components/ArtworkSection";
 import { TextTabs } from "@/components/TextTabs";
 import type { LightMode } from "./types";
+import { useHallInput } from "./useHallInput";
 
 const HallScene = dynamic(
   () => import("./HallScene").then((m) => m.HallScene),
@@ -40,16 +41,8 @@ export function VirtualHall({ currentSlug }: VirtualHallProps) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const touchMove = useRef({ x: 0, y: 0 });
-  const touchLook = useRef({ dx: 0, dy: 0 });
-  const clickWalk = useRef(false);
-  const dragLook = useRef({ dx: 0, dy: 0 });
-  const touchLookOrigin = useRef<{
-    active: boolean;
-    id: number;
-    lastX: number;
-    lastY: number;
-  } | null>(null);
+  const { touchMove, touchLook, clickWalk, dragLook, stageHandlers } =
+    useHallInput(active, setActive);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -64,64 +57,12 @@ export function VirtualHall({ currentSlug }: VirtualHallProps) {
     return () => io.disconnect();
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (document.pointerLockElement) document.exitPointerLock();
-        clickWalk.current = false;
-        setActive(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const onSelect = useCallback((slug: string) => {
     setSelectedSlug(slug || null);
   }, []);
 
   const selected = selectedSlug ? getArtworkBySlug(selectedSlug) : null;
   const current = getArtworkBySlug(currentSlug);
-
-  const onTouchStartLook = (e: React.TouchEvent) => {
-    if (!active) return;
-    const t = e.changedTouches[0];
-    if (!t) return;
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = t.clientX - rect.left;
-    const y = t.clientY - rect.top;
-    if (x < 140 && y > rect.height - 160) return;
-    touchLookOrigin.current = {
-      active: true,
-      id: t.identifier,
-      lastX: t.clientX,
-      lastY: t.clientY,
-    };
-  };
-
-  const onTouchMoveLook = (e: React.TouchEvent) => {
-    const drag = touchLookOrigin.current;
-    if (!drag?.active) return;
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const t = e.changedTouches[i];
-      if (t.identifier !== drag.id) continue;
-      touchLook.current.dx += t.clientX - drag.lastX;
-      touchLook.current.dy += t.clientY - drag.lastY;
-      drag.lastX = t.clientX;
-      drag.lastY = t.clientY;
-    }
-  };
-
-  const onTouchEndLook = (e: React.TouchEvent) => {
-    const drag = touchLookOrigin.current;
-    if (!drag) return;
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === drag.id) {
-        touchLookOrigin.current = null;
-        break;
-      }
-    }
-  };
 
   return (
     <ArtworkSection
@@ -185,15 +126,7 @@ export function VirtualHall({ currentSlug }: VirtualHallProps) {
       <div
         className="relative w-full"
         style={{ height: "min(78vh, 820px)" }}
-        onTouchStart={onTouchStartLook}
-        onTouchMove={onTouchMoveLook}
-        onTouchEnd={onTouchEndLook}
-        onTouchCancel={onTouchEndLook}
-        onMouseLeave={() => {
-          clickWalk.current = false;
-          dragLook.current.dx = 0;
-          dragLook.current.dy = 0;
-        }}
+        {...stageHandlers}
       >
         <HallScene
           currentSlug={currentSlug}

@@ -1,106 +1,22 @@
-import { artworks, artworksBySlug, formatCatalogNumber } from "@/data/artworks";
-import { PLACEMENTS, ROOM } from "./types";
+import { artworks } from "@/data/artworks";
+import { FloorPlanMarks } from "./FloorPlanMarks";
+import {
+  D,
+  PAD,
+  SCALE,
+  VIEW_D,
+  VIEW_W,
+  W,
+  WALL,
+} from "./floorPlanGeometry";
+import { THEMES, type FloorPlanVariant } from "./floorPlanTheme";
+import { ROOM } from "./types";
 
 type FloorPlanProps = {
   currentSlug?: string;
   /** `case-study` matches the dark portfolio surface instead of a white sheet */
-  variant?: "sheet" | "case-study";
+  variant?: FloorPlanVariant;
 };
-
-/** SVG units: 1m = 20 units. Room 12 × 18 → 240 × 360 */
-const SCALE = 20;
-const PAD = 48;
-const PAD_BOTTOM = 64;
-const WALL = 5;
-const W = ROOM.width * SCALE;
-const D = ROOM.depth * SCALE;
-const VIEW_W = W + PAD * 2;
-const VIEW_D = D + PAD + PAD_BOTTOM;
-
-function toPlan(x: number, z: number) {
-  // World: x ∈ [-w/2,w/2], z ∈ [-d/2,d/2]
-  // SVG: origin top-left of room, +x right, +z down (north at top)
-  const px = PAD + (x + ROOM.width / 2) * SCALE;
-  const py = PAD + (z + ROOM.depth / 2) * SCALE;
-  return { px, py };
-}
-
-const THEMES = {
-  sheet: {
-    figureShadow:
-      "shadow-[0_1px_0_rgba(28,27,25,0.03),0_16px_36px_-28px_rgba(28,27,25,0.28)]",
-    panel: "border border-ink/10 bg-white",
-    header: "border-b border-ink/8 bg-white",
-    footer: "border-t border-ink/8 bg-white text-muted",
-    footerCell: "border-r border-ink/8",
-    title: "text-ink",
-    muted: "text-muted",
-    caption: "text-muted",
-    accent: "text-accent",
-    accentDot: "bg-accent/80 ring-accent/20",
-    svgText: "text-ink",
-    sheet: "#ffffff",
-    wallTop: "#ececea",
-    wallBot: "#e2e2de",
-    floorTop: "#ffffff",
-    floorBot: "#f6f6f4",
-    wallStroke: "#3d3c39",
-    grid: "#1c1b19",
-    gridOpacity: 0.05,
-    doorFill: "#ffffff",
-    windowFill: "#ffffff",
-    windowGlass: "#cfe3ee",
-    compassFill: "#ffffff",
-    compassStroke: "#d4d3cf",
-    compassMark: "#3d3c39",
-    labelMuted: "#6b6862",
-    labelWindow: "#6a8494",
-    dim: "#6b6862",
-    path: "#8a9aa8",
-    wash0: "#9ec5d8",
-    wash1: "#b8d4e4",
-    wash2: "#d8e8f0",
-    mullion: "#6a8494",
-    doorArc: "#9ec5d8",
-  },
-  "case-study": {
-    figureShadow: "",
-    panel: "border border-[var(--cs-line)] bg-[var(--cs-surface)]",
-    header: "border-b border-[var(--cs-line)] bg-[var(--cs-surface)]",
-    footer:
-      "border-t border-[var(--cs-line)] bg-[var(--cs-bg-elevated)] text-[var(--cs-muted)]",
-    footerCell: "border-r border-[var(--cs-line)]",
-    title: "text-[var(--cs-ink)]",
-    muted: "text-[var(--cs-muted)]",
-    caption: "text-[var(--cs-muted)]",
-    accent: "text-[var(--cs-accent)]",
-    accentDot: "bg-[var(--cs-accent)]/80 ring-[var(--cs-accent)]/20",
-    svgText: "text-[var(--cs-ink)]",
-    sheet: "#1b1b1b",
-    wallTop: "#2e2e2e",
-    wallBot: "#262626",
-    floorTop: "#242424",
-    floorBot: "#1f1f1f",
-    wallStroke: "#5c5c5c",
-    grid: "#f5f5f5",
-    gridOpacity: 0.06,
-    doorFill: "#1b1b1b",
-    windowFill: "#1b1b1b",
-    windowGlass: "#3d4f5c",
-    compassFill: "#242424",
-    compassStroke: "#3a3a3a",
-    compassMark: "#d4d4d4",
-    labelMuted: "#8f8f8f",
-    labelWindow: "#8fa3b0",
-    dim: "#8f8f8f",
-    path: "#9aa8b4",
-    wash0: "#5a7a8c",
-    wash1: "#4a6575",
-    wash2: "#2a3a44",
-    mullion: "#7a92a0",
-    doorArc: "#5a7a8c",
-  },
-} as const;
 
 export function FloorPlan({
   currentSlug,
@@ -140,7 +56,7 @@ export function FloorPlan({
             <p
               className={`mt-1 font-display text-lg tracking-wide md:text-xl ${t.title}`}
             >
-              Hall 12 × 18 m
+              Hall {ROOM.width} × {ROOM.depth} m
             </p>
           </div>
           <div
@@ -433,171 +349,7 @@ export function FloorPlan({
             opacity={0.55}
           />
 
-          {PLACEMENTS.map((p) => {
-            const { px, py } = toPlan(p.position[0], p.position[2]);
-            const work = artworksBySlug.get(p.slug);
-            const kind = work?.kind;
-            const title = work?.title ?? p.slug;
-            const no = formatCatalogNumber(p.slug);
-            const current = p.slug === currentSlug;
-            const isSculpture = kind === "sculpture";
-            const color = work?.accent ?? "#6b6862";
-
-            if (isSculpture) {
-              return (
-                <g
-                  key={p.slug}
-                  data-plan-anchor={
-                    p.slug === "silver-aperture" ? "nav" : undefined
-                  }
-                >
-                  {current ? (
-                    <circle
-                      cx={px}
-                      cy={py}
-                      r={24}
-                      fill={color}
-                      fillOpacity={0.12}
-                    />
-                  ) : null}
-                  <rect
-                    x={px - 11}
-                    y={py - 11}
-                    width={22}
-                    height={22}
-                    fill={color}
-                    fillOpacity={current ? 0.28 : 0.16}
-                    stroke={color}
-                    strokeWidth={current ? 1.6 : 1.15}
-                  />
-                  <rect
-                    x={px - 7}
-                    y={py - 7}
-                    width={14}
-                    height={14}
-                    fill="none"
-                    stroke={color}
-                    strokeWidth={0.65}
-                    opacity={0.5}
-                  />
-                  <circle
-                    cx={px}
-                    cy={py}
-                    r={3.5}
-                    fill={color}
-                    opacity={current ? 1 : 0.8}
-                  />
-                  <text
-                    x={px}
-                    y={py - 18}
-                    textAnchor="middle"
-                    fill={color}
-                    style={{
-                      fontSize: 11,
-                      fontWeight: current ? 700 : 600,
-                      letterSpacing: "0.08em",
-                    }}
-                  >
-                    {no}
-                  </text>
-                  <title>{title}</title>
-                </g>
-              );
-            }
-
-            const onLeft = p.position[0] < 0;
-            const markW = 26;
-            const markH = 7;
-            const mx = onLeft ? px + 3 : px - markW - 3;
-            const my = py - markH / 2;
-            const labelX = onLeft ? mx + markW + 11 : mx - 11;
-
-            return (
-              <g key={p.slug}>
-                <rect
-                  x={mx - 1.5}
-                  y={my - 1.5}
-                  width={markW + 3}
-                  height={markH + 3}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={0.65}
-                  opacity={0.4}
-                />
-                <rect
-                  x={mx}
-                  y={my}
-                  width={markW}
-                  height={markH}
-                  fill={color}
-                  fillOpacity={current ? 1 : 0.88}
-                />
-                <text
-                  x={labelX}
-                  y={py + 3.5}
-                  textAnchor={onLeft ? "start" : "end"}
-                  fill={color}
-                  style={{
-                    fontSize: 11,
-                    fontWeight: current ? 700 : 600,
-                    letterSpacing: "0.08em",
-                  }}
-                >
-                  {no}
-                </text>
-                <title>{title}</title>
-              </g>
-            );
-          })}
-
-          {/* Visitor stand point — diagonally below the current wall work */}
-          {(() => {
-            if (!currentSlug) return null;
-            const placement = PLACEMENTS.find((p) => p.slug === currentSlug);
-            if (!placement) return null;
-            const isSculpture =
-              artworksBySlug.get(currentSlug)?.kind === "sculpture";
-            const onLeft = placement.position[0] < 0;
-            let vx = placement.position[0];
-            let vz = placement.position[2];
-            if (isSculpture) {
-              vz += 0.9;
-            } else {
-              // Stand in front of the canvas, toward hall center.
-              // For right-wall works (e.g. violet 02), sit above sculpture 04 label.
-              if (onLeft) {
-                vx += 1.45;
-                vz += 1.7;
-              } else {
-                // Silver (04) is at ~[1.85, 0.15]; place clearly above its number
-                vx = 1.85;
-                vz = -2.45;
-              }
-            }
-            const { px, py } = toPlan(vx, vz);
-            const here =
-              variant === "case-study" ? "#c8a97e" : "#8a7a5c";
-            return (
-              <g key="visitor-here" data-plan-anchor="here">
-                <circle
-                  cx={px}
-                  cy={py}
-                  r={11}
-                  fill={here}
-                  fillOpacity={0.16}
-                />
-                <circle
-                  cx={px}
-                  cy={py}
-                  r={4.8}
-                  fill={here}
-                  stroke={variant === "case-study" ? "#1b1b1b" : "#ffffff"}
-                  strokeWidth={1.4}
-                />
-                <title>You are here</title>
-              </g>
-            );
-          })()}
+          <FloorPlanMarks currentSlug={currentSlug} variant={variant} />
         </svg>
 
         {/* Title block footer */}
@@ -609,7 +361,7 @@ export function FloorPlan({
             <p
               className={`mt-1 font-display text-sm tracking-wide normal-case ${t.title}`}
             >
-              06 pieces
+              {String(artworks.length).padStart(2, "0")} pieces
             </p>
           </div>
           <div className={`px-4 py-3 md:px-5 ${t.footerCell}`}>

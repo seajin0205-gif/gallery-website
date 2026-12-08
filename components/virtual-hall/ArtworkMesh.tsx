@@ -3,7 +3,7 @@
 import { useTexture } from "@react-three/drei";
 import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
-import type { Artwork } from "@/data/artworks";
+import { artworkTexture, type Artwork } from "@/data/artworks";
 
 type ArtworkMeshProps = {
   work: Artwork;
@@ -12,7 +12,7 @@ type ArtworkMeshProps = {
   isCurrent: boolean;
   isSelected: boolean;
   onSelect: (slug: string) => void;
-  /** Extra scale on top of PAINT_SCALE (hall preview, etc.) */
+  /** Extra scale on top of the work's hall scale */
   scaleMultiplier?: number;
 };
 
@@ -22,11 +22,6 @@ function cmToM(cm: number) {
 
 /** Max painting height so frames clear floor and ceiling in the hall */
 const ROOM_SAFE_PAINT_H = 2.7;
-
-/** Extra display scale for featured wall works */
-const PAINT_SCALE: Record<string, number> = {
-  "ember-field": 1.28,
-};
 
 function prepareTexture(texture: THREE.Texture, opts?: { cutout?: boolean }) {
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -45,7 +40,7 @@ function prepareTexture(texture: THREE.Texture, opts?: { cutout?: boolean }) {
 }
 
 function sculptureSrcFor(work: Artwork) {
-  return work.cutoutImage ?? work.textureImage;
+  return work.cutoutImage ?? artworkTexture(work);
 }
 
 function selectHandlers(slug: string, onSelect: (slug: string) => void) {
@@ -251,7 +246,7 @@ function PaintingMesh({
   onSelect,
   scaleMultiplier = 1,
 }: ArtworkMeshProps) {
-  const texture = useTexture(work.textureImage);
+  const texture = useTexture(artworkTexture(work));
   useLayoutEffect(() => {
     prepareTexture(texture);
   }, [texture]);
@@ -278,7 +273,7 @@ function PaintingMesh({
       w = h * aspect;
     }
   }
-  const paintScale = (PAINT_SCALE[work.slug] ?? 1) * scaleMultiplier;
+  const paintScale = (work.hallScale ?? 1) * scaleMultiplier;
   w *= paintScale;
   h *= paintScale;
   // Keep wall paintings inside the room volume (below ceiling, above floor).

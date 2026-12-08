@@ -20,11 +20,16 @@ export type Artwork = {
   category: ArtworkCategory[];
   kind: ArtworkKind;
   image: string;
-  textureImage: string;
+  /** Close-up / mesh map. Paintings omit this and use `image`. */
+  textureImage?: string;
   /** Transparent cutout for 3D sculpture meshes */
   cutoutImage?: string;
   /** Plan / moodboard accent */
   accent: string;
+  /** Curated width on the gallery wall, percent of the cell */
+  wallWidthPct?: number;
+  /** Extra scale for a painting inside the walkable hall */
+  hallScale?: number;
   curatorNote: string;
   featured?: boolean;
 };
@@ -58,7 +63,7 @@ export const artworks: Artwork[] = [
     category: ["large-canvas", "chronological"],
     kind: "painting",
     image: "/violet-impasto.png",
-    textureImage: "/violet-impasto.png",
+    wallWidthPct: 84,
     accent: "#8f75c9",
     curatorNote:
       "Yellow moves through plum like a current. Up close, the canvas weave and knife ridges become the subject.",
@@ -75,7 +80,8 @@ export const artworks: Artwork[] = [
     category: ["curated", "large-canvas", "chronological"],
     kind: "painting",
     image: "/ember-field.png",
-    textureImage: "/ember-field.png",
+    wallWidthPct: 100,
+    hallScale: 1.28,
     featured: true,
     accent: "#e85d4a",
     curatorNote:
@@ -93,7 +99,7 @@ export const artworks: Artwork[] = [
     category: ["curated", "chronological"],
     kind: "painting",
     image: "/verdant-interval.png",
-    textureImage: "/verdant-interval.png",
+    wallWidthPct: 82,
     accent: "#4fad8f",
     curatorNote:
       "Forest green holds the field — ivory light opens through the layers while deep purple gathers at the edge, kin to Violet and Ember in the same exhibition air.",
@@ -129,7 +135,6 @@ export const artworks: Artwork[] = [
     category: ["curated", "large-canvas", "architectural"],
     kind: "painting",
     image: "/gold-arc.png",
-    textureImage: "/gold-arc.png",
     accent: "#d9a83a",
     curatorNote:
       "Black and graphite strokes gather around a single gold interval — architecture suggested by interruption rather than line.",
@@ -149,11 +154,19 @@ export const artworks: Artwork[] = [
     image: "/bronze-ascent.png",
     textureImage: "/bronze-ascent-texture.png",
     cutoutImage: "/bronze-ascent-cutout.png",
+    wallWidthPct: 68,
     accent: "#d4895a",
     curatorNote:
       "A rising ribbon of bronze — flame without fire. The vertical pull asks the body to look up before reading the label.",
   },
 ];
+
+export type ArtworkSlug = (typeof artworks)[number]["slug"];
+
+/** Surface shown in the zoom viewer and on painting meshes. */
+export function artworkTexture(work: Artwork): string {
+  return work.textureImage ?? work.image;
+}
 
 export const artworksBySlug: ReadonlyMap<string, Artwork> = new Map(
   artworks.map((work) => [work.slug, work]),
