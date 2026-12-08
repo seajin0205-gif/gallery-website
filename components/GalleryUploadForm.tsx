@@ -2,11 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Kicker } from "@/components/Kicker";
-import { galleryFileExtension, galleryUploadError } from "@/lib/gallery-upload";
-import { supabase } from "@/lib/supabase";
-
-const BUCKET = "gallery-images";
-const TABLE = "gallery images";
+import { galleryUploadError } from "@/lib/gallery-upload";
 
 const FIELD_INPUT =
   "mt-2.5 w-full border border-ink/15 bg-white px-3.5 py-3 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink/35 focus:border-ink/40 focus:shadow-[inset_0_0_0_1px_rgba(28,27,25,0.05)]";
@@ -30,32 +26,23 @@ export function GalleryUploadForm() {
     }
 
     setUploading(true);
-    const path = `${crypto.randomUUID()}.${galleryFileExtension(file)}`;
+    const body = new FormData();
+    body.set("title", title.trim());
+    body.set("image", file);
 
-    const { error: uploadError } = await supabase.storage
-      .from(BUCKET)
-      .upload(path, file, {
-        cacheControl: "3600",
-        contentType: file.type,
-        upsert: false,
-      });
-
-    if (uploadError) {
+    try {
+      const response = await fetch("/api/gallery-works", { method: "POST", body });
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      if (!response.ok) {
+        setUploading(false);
+        setError(payload?.error ?? "The photograph could not be saved.");
+        return;
+      }
+    } catch {
       setUploading(false);
-      setError(uploadError.message);
-      return;
-    }
-
-    const { data: publicUrl } = supabase.storage.from(BUCKET).getPublicUrl(path);
-    const { error: insertError } = await supabase.from(TABLE).insert({
-      title: title.trim(),
-      image_url: publicUrl.publicUrl,
-    });
-
-    if (insertError) {
-      await supabase.storage.from(BUCKET).remove([path]);
-      setUploading(false);
-      setError(insertError.message);
+      setError("The photograph could not be saved.");
       return;
     }
 

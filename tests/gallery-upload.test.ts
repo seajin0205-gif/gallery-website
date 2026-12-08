@@ -10,6 +10,10 @@ test("asks for a title, then a file, then an image", () => {
     "Choose an image file.",
   );
   assert.equal(galleryUploadError("Coast", { type: "image/png" }), null);
+  assert.equal(
+    galleryUploadError("Coast", { type: "image/png", size: 5 * 1024 * 1024 }),
+    "Choose an image under 4 MB.",
+  );
 });
 
 test("keeps a short file extension and falls back from the mime type", () => {
