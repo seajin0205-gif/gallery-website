@@ -1,6 +1,9 @@
 import { Resend } from "resend";
 import { brand } from "@/lib/brand";
+import { emailIsConfigured } from "@/lib/email-config";
 import { inquiryTypeLabels, type InquiryInput } from "@/lib/inquiry";
+
+export { emailIsConfigured };
 
 type StoredInquiry = InquiryInput & {
   id: string;
@@ -18,7 +21,7 @@ function escapeHtml(value: string) {
 
 function resendApiKey() {
   const value = process.env.RESEND_API_KEY?.trim() ?? "";
-  if (!value || value.includes("xxxx")) {
+  if (!emailIsConfigured(value)) {
     throw new Error("RESEND_API_KEY is not set");
   }
   return value;
