@@ -32,21 +32,12 @@ function ScaleMarker({ work }: { work: Artwork }) {
 /** Remap physical width into a readable display range (keeps relative scale). */
 const DISPLAY_MIN_PCT = 55;
 
-/** Curated display widths — Ember largest; Bronze modest so it sits above its title. */
-const DISPLAY_WIDTH_PCT: Partial<Record<string, number>> = {
-  "ember-field": 100,
-  "violet-impasto": 84,
-  "verdant-interval": 82,
-  "bronze-ascent": 68,
-};
-
 function displayWidthPct(
   work: Artwork,
   minWidthCm: number,
   maxWidthCm: number,
 ) {
-  const curated = DISPLAY_WIDTH_PCT[work.slug];
-  if (curated != null) return curated;
+  if (work.wallWidthPct != null) return work.wallWidthPct;
 
   if (maxWidthCm <= minWidthCm) return 100;
   const t = (work.widthCm - minWidthCm) / (maxWidthCm - minWidthCm);

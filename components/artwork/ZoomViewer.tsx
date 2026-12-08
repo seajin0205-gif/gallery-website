@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Artwork } from "@/data/artworks";
+import { artworkTexture, type Artwork } from "@/data/artworks";
 import { Kicker } from "@/components/Kicker";
 
 type ZoomViewerProps = {
@@ -144,7 +144,7 @@ export function ZoomViewer({ work }: ZoomViewerProps) {
             }}
           >
             <Image
-              src={work.textureImage}
+              src={artworkTexture(work)}
               alt={`${work.title} surface detail`}
               fill
               sizes="(max-width: 1024px) 100vw, 55vw"
