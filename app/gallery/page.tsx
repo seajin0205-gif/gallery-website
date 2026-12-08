@@ -1,3 +1,4 @@
+import { GalleryUploadForm } from "@/components/GalleryUploadForm";
 import { GalleryWall } from "@/components/GalleryWall";
 import { SiteNav } from "@/components/SiteNav";
 import { brand } from "@/lib/brand";
@@ -12,6 +13,7 @@ export default function GalleryPage() {
     <main>
       <SiteNav tone="dark" />
       <GalleryWall />
+      <GalleryUploadForm />
     </main>
   );
 }

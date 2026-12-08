@@ -6,6 +6,7 @@ import {
   Noto_Sans_KR,
   Source_Sans_3,
 } from "next/font/google";
+import { InquiryToaster } from "@/components/InquiryToaster";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { brand } from "@/lib/brand";
 import "./globals.css";
@@ -65,6 +66,7 @@ export default function RootLayout({
     >
       <body className="min-h-full font-sans text-ink">
         <MotionRoot>{children}</MotionRoot>
+        <InquiryToaster />
       </body>
     </html>
   );
