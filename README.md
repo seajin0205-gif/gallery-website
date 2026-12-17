@@ -1,6 +1,26 @@
-# AURA — Interactive Digital Gallery
+# AURA
 
-A spatial gallery website that presents paintings and sculpture at walking pace — not as a thumbnail grid, but as works on a wall you move through.
+A spatial gallery that presents paintings and sculpture at walking pace, as works on a wall you move through.
+
+<img src="docs/home.png" alt="AURA homepage, with the gallery title over a large painting" width="1200">
+
+<img src="docs/gallery.png" alt="On the wall exhibition, three paintings sized to their real dimensions" width="1200">
+
+## Features
+
+- React and TypeScript UI/UX implementation of the lobby, exhibition wall, and artwork pages
+- Interactive interfaces for the entrance, filters, zoom viewer, and walkable 3D hall
+- Responsive design so the wall and artwork pages keep their layout on smaller screens
+- Visual-to-code translation of the gallery art direction into type, spacing, and motion
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000
 
 ## Routes
 
@@ -10,27 +30,6 @@ A spatial gallery website that presents paintings and sculpture at walking pace 
 | `/gallery` | Spatial exhibition wall |
 | `/artwork/[slug]` | Catalog, zoom viewer, virtual wall, walkable 3D hall |
 | `/case-study` | Design case study (English) |
-
-## Stack
-
-- [Next.js](https://nextjs.org) (App Router)
-- React 19, TypeScript, Tailwind CSS 4
-- Three.js via React Three Fiber (walkable hall)
-- Framer Motion
-
-## Local development
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-```bash
-npm run build
-npm start
-```
 
 ## Project structure
 
